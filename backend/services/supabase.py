@@ -17,6 +17,7 @@ import math
 import sqlite3
 import time
 import uuid
+from contextlib import closing
 from pathlib import Path
 from typing import Any
 
@@ -54,7 +55,7 @@ class LocalStore:
         self.path = path
         self._lock = asyncio.Lock()
         path.parent.mkdir(parents=True, exist_ok=True)
-        with self._connect() as conn:
+        with closing(self._connect()) as conn, conn:
             conn.execute("PRAGMA journal_mode=WAL")
             conn.execute(
                 """CREATE TABLE IF NOT EXISTS records (
@@ -63,6 +64,12 @@ class LocalStore:
                        data TEXT NOT NULL)"""
             )
             conn.execute("CREATE INDEX IF NOT EXISTS ix_records_table ON records(table_name, seq)")
+            conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS uq_local_evidence_run ON records(json_extract(data, '$.id')) WHERE table_name = 'evidence_runs'")
+            conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS uq_local_evidence_child ON records(json_extract(data, '$.parent_run_id')) WHERE table_name = 'evidence_runs' AND json_extract(data, '$.parent_run_id') IS NOT NULL")
+            conn.execute("""CREATE INDEX IF NOT EXISTS ix_local_evidence_page ON records(
+                json_extract(data, '$.user_id'), json_extract(data, '$.clinic_id'),
+                json_extract(data, '$.created_at') DESC, json_extract(data, '$.id') DESC)
+                WHERE table_name = 'evidence_runs'""")
             self._migrate_legacy_blob_table(conn)
 
     def _connect(self) -> sqlite3.Connection:
@@ -90,13 +97,13 @@ class LocalStore:
 
     # -- sync primitives (run in a worker thread) --------------------------------
     def _all(self, table: str) -> list[tuple[int, dict[str, Any]]]:
-        with self._connect() as conn:
+        with closing(self._connect()) as conn, conn:
             cur = conn.execute("SELECT seq, data FROM records WHERE table_name=? ORDER BY seq", (table,))
             return [(seq, json.loads(data)) for seq, data in cur.fetchall()]
 
     def _insert(self, table: str, rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         out = []
-        with self._connect() as conn:
+        with closing(self._connect()) as conn, conn:
             for row in rows:
                 row = dict(row)
                 row.setdefault("id", str(uuid.uuid4()))
@@ -110,7 +117,7 @@ class LocalStore:
 
     def _update(self, table: str, data: dict[str, Any], filters: dict[str, Any]) -> list[dict[str, Any]]:
         updated = []
-        with self._connect() as conn:
+        with closing(self._connect()) as conn, conn:
             for seq, row in self._all(table):
                 if _matches(row, filters):
                     row.update(data)
@@ -120,23 +127,52 @@ class LocalStore:
 
     def _delete(self, table: str, filters: dict[str, Any]) -> list[dict[str, Any]]:
         deleted = []
-        with self._connect() as conn:
+        with closing(self._connect()) as conn, conn:
             for seq, row in self._all(table):
                 if _matches(row, filters):
                     conn.execute("DELETE FROM records WHERE seq=?", (seq,))
                     deleted.append(row)
         return deleted
 
+    def _evidence_by_id(self, run_id: str) -> list[tuple[int, dict[str, Any]]]:
+        with closing(self._connect()) as conn:
+            row = conn.execute(
+                "SELECT seq, data FROM records WHERE table_name = 'evidence_runs' AND json_extract(data, '$.id') = ?",
+                (run_id,),
+            ).fetchone()
+        return [(row[0], json.loads(row[1]))] if row else []
+
+    def _evidence_page(self, user_id: str, clinic_id: str | None, limit: int,
+                       before: tuple[str, str] | None) -> list[dict[str, Any]]:
+        stamp, run_id = before if before is not None else (None, None)
+        with closing(self._connect()) as conn:
+            rows = conn.execute("""SELECT data FROM records WHERE table_name='evidence_runs'
+                AND json_extract(data, '$.user_id')=?
+                AND json_extract(data, '$.clinic_id') IS ?
+                AND (? IS NULL OR (json_extract(data, '$.created_at'), json_extract(data, '$.id')) < (?, ?))
+                ORDER BY json_extract(data, '$.created_at') DESC,
+                         json_extract(data, '$.id') DESC LIMIT ?""",
+                (user_id, clinic_id, stamp, stamp, run_id, limit)).fetchall()
+        return [json.loads(row[0]) for row in rows]
+
     # -- async API ---------------------------------------------------------------
     async def query(
         self, table: str, filters: dict[str, Any] | None, limit: int, order_by: str | None, order_desc: bool
     ) -> list[dict[str, Any]]:
-        rows = [r for _, r in await asyncio.to_thread(self._all, table) if _matches(r, filters)]
+        if table == "evidence_runs" and filters and "id" in filters:
+            records = await asyncio.to_thread(self._evidence_by_id, filters["id"])
+        else:
+            records = await asyncio.to_thread(self._all, table)
+        rows = [r for _, r in records if _matches(r, filters)]
         if order_by:
             rows.sort(key=lambda x: (x.get(order_by) is None, str(x.get(order_by, ""))), reverse=order_desc)
         elif order_desc:
             rows.reverse()
         return rows[:limit]
+
+    async def evidence_page(self, *, user_id: str, clinic_id: str | None, limit: int,
+                            before: tuple[str, str] | None = None) -> list[dict[str, Any]]:
+        return await asyncio.to_thread(self._evidence_page, user_id, clinic_id, limit, before)
 
     async def insert(self, table: str, rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         async with self._lock:
@@ -191,7 +227,7 @@ class SupabaseClient:
 
     def _fail(self, exc_type: type[Exception], op: str, table: str, detail: str) -> None:
         logger.error("db_cloud_failure", op=op, table=table, detail=detail[:300], fallback=self.allow_fallback)
-        if not self.allow_fallback:
+        if table == "evidence_runs" or not self.allow_fallback:
             raise exc_type(f"{op} on '{table}' failed: {detail[:200]}")
 
     # -- CRUD --------------------------------------------------------------------
@@ -225,6 +261,31 @@ class SupabaseClient:
             except httpx.HTTPError as exc:
                 self._fail(DatabaseReadError, "query", table, repr(exc))
         return await self.local.query(table, filters, limit, order_by, order_desc)
+
+    async def evidence_page(self, *, user_id: str, clinic_id: str | None, limit: int,
+                            before: tuple[str, str] | None = None) -> list[dict[str, Any]]:
+        """Bounded, owner-filtered keyset scan; service role must still enforce ownership here."""
+        if not 1 <= limit <= 51:
+            raise ValueError("invalid history page size")
+        if self.cloud_available:
+            params = {"select": "id,parent_run_id,created_at,assessment,policy_version,user_id,clinic_id",
+                      "user_id": f"eq.{user_id}",
+                      "clinic_id": f"eq.{clinic_id}" if clinic_id is not None else "is.null",
+                      "order": "created_at.desc,id.desc", "limit": str(limit)}
+            if before:
+                stamp, run_id = before
+                params["or"] = f"(created_at.lt.{stamp},and(created_at.eq.{stamp},id.lt.{run_id}))"
+            try:
+                response = await self._client().get(f"{self.url}/rest/v1/evidence_runs",
+                                                    headers=self.headers, params=params)
+                if response.status_code != 200:
+                    self._fail(DatabaseReadError, "evidence_page", "evidence_runs",
+                               f"HTTP {response.status_code}: {response.text}")
+                rows = response.json()
+                return [row for row in rows if row.get("user_id") == user_id and row.get("clinic_id") == clinic_id]
+            except httpx.HTTPError as exc:
+                self._fail(DatabaseReadError, "evidence_page", "evidence_runs", repr(exc))
+        return await self.local.evidence_page(user_id=user_id, clinic_id=clinic_id, limit=limit, before=before)
 
     async def insert(
         self, table: str, data: dict[str, Any], upsert: bool = False, extra_headers: dict[str, str] | None = None

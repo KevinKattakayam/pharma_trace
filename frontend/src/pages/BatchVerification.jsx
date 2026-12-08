@@ -1,7 +1,8 @@
+import { batchEvidenceStatus } from '../utils/verdictCopy';
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import api from '../utils/api';
 import Scanner from '../components/Scanner';
-import Tesseract from 'tesseract.js';
+import { createLocalOcrWorker } from '../utils/ocrWorker';
 import { preprocessForOCR } from '../utils/imageProcess';
 import { extractExpiryDate } from '../utils/expiry';
 
@@ -9,31 +10,23 @@ export default function BatchVerification() {
   const [items, setItems] = useState([]);
   const [barcodeInput, setBarcodeInput] = useState('');
   const [toast, setToast] = useState(null);
+  const [exportError, setExportError] = useState('');
   const inputRef = useRef(null);
-  const inFlightRef = useRef(0);
+  const inFlightRef = useRef(new Set());
 
   const processQueue = useCallback(async () => {
-    if (inFlightRef.current >= 3) return;
-    
-    setItems(currentItems => {
-        const pendingItem = currentItems.find(i => i.status === 'pending');
-        if (!pendingItem) return currentItems;
-        
-        inFlightRef.current += 1;
-        const newItems = currentItems.map(i => i.id === pendingItem.id ? { ...i, status: 'verifying', name: 'Verifying with FDA...' } : i);
-        
+    const available = 3 - inFlightRef.current.size;
+    if (available <= 0) return;
+    items.filter(item => item.status === 'pending' && !inFlightRef.current.has(item.id)).slice(0, available).forEach(pendingItem => {
+        inFlightRef.current.add(pendingItem.id);
+        setItems(current => current.map(item => item.id === pendingItem.id ? { ...item, status: 'verifying', name: 'Checking available sources…' } : item));
         api.verifyBarcode(pendingItem.barcode).then(result => {
              setItems(prev => prev.map(item =>
                 item.id === pendingItem.id
                   ? {
                       ...item,
                       name: result.brand_name || result.generic_name || pendingItem.barcode,
-                      status: result.has_recall ? 'recalled' : (
-                          pendingItem.expiry_info?.status === 'expired' ? 'failed' :
-                          pendingItem.expiry_info?.status === 'expiring_soon' ? 'expiry_warning' :
-                          result.verdict === 'authentic' ? 'pass' : 'fail'
-                      ),
-                      confidence: result.confidence || 0,
+                      status: batchEvidenceStatus(result),
                       result
                     }
                   : item
@@ -41,17 +34,14 @@ export default function BatchVerification() {
         }).catch(err => {
              setItems(prev => prev.map(item =>
                 item.id === pendingItem.id
-                  ? { ...item, name: `Error: ${err.message}`, status: 'failed', confidence: 0 }
+                  ? { ...item, name: `Source error: ${err.message}`, status: 'service_error' }
                   : item
               ));
         }).finally(() => {
-             inFlightRef.current -= 1;
-             processQueue();
+             inFlightRef.current.delete(pendingItem.id);
         });
-        
-        return newItems;
     });
-  }, []);
+  }, [items]);
 
   useEffect(() => {
      processQueue();
@@ -60,20 +50,21 @@ export default function BatchVerification() {
   const addItem = useCallback(async (barcodeStr) => {
     const barcode = barcodeStr.trim();
     if (!barcode) return;
+    if (barcode.length > 2048) { setToast('Identifier exceeds the accepted length'); return; }
     
     setItems(prev => {
         const existing = prev.find(i => i.barcode === barcode);
+        if (prev.length >= 100) { setToast('This batch workspace is limited to 100 items'); return prev; }
         if (existing) {
             setToast('Already scanned');
             setTimeout(() => setToast(null), 2000);
             return prev.map(i => i.barcode === barcode ? { ...i, highlight: true } : { ...i, highlight: false });
         }
         return [{ 
-           id: Date.now(), 
+           id: crypto.randomUUID(),
            barcode: barcode, 
            name: 'Queued', 
            status: 'pending', 
-           confidence: 0,
            expiry_info: null 
         }, ...prev.map(i => ({...i, highlight: false}))];
     });
@@ -84,9 +75,11 @@ export default function BatchVerification() {
   const handleBarcodeScan = useCallback(async (barcode, frame) => {
      addItem(barcode);
      if (frame) {
+         let worker;
          try {
              const processedFrame = await preprocessForOCR(frame);
-             const { data: { text, confidence } } = await Tesseract.recognize(processedFrame, 'eng');
+             worker = await createLocalOcrWorker();
+             const { data: { text, confidence } } = await worker.recognize(processedFrame);
              if (confidence >= 70) {
                  const expiry = extractExpiryDate(text.trim());
                  if (expiry.status !== 'unknown') {
@@ -99,6 +92,8 @@ export default function BatchVerification() {
              }
          } catch (err) {
              console.error("Batch OCR Error:", err);
+         } finally {
+             if (worker) await worker.terminate();
          }
      }
   }, [addItem]);
@@ -108,27 +103,23 @@ export default function BatchVerification() {
   }
 
   const exportPDF = async () => {
+    setExportError('');
     try {
-      const payload = items.map(i => ({ barcode: i.barcode, status: i.status, confidence: i.confidence }));
-      const res = await fetch('/api/v1/verify/batch-audit', {
-         method: 'POST',
-         headers: { 'Content-Type': 'application/json' },
-         body: JSON.stringify({ items: payload })
-      });
-      const data = await res.json();
-      const audit_hash = data.audit_hash || 'HASH_UNAVAILABLE';
+      const payload = items.map(i => ({ barcode: i.barcode, status: i.status }));
+      const data = await api.request('/verify/batch-audit', { method: 'POST', body: JSON.stringify({ items: payload }) });
+      const audit_hash = data.audit_hash;
     
       const { default: jsPDF } = await import('jspdf');
       const doc = new jsPDF();
       doc.setFontSize(16); doc.text('PharmaTrace — Batch Verification Report', 20, 20);
       doc.setFontSize(9);
-      doc.text(`Generated: ${new Date().toLocaleString()}  |  Total: ${items.length}  |  Pass rate: ${passRate}%`, 20, 30);
+      doc.text(`Generated: ${new Date().toLocaleString()}  |  Total: ${items.length} `, 20, 30);
       let y = 42;
-      doc.setFontSize(8); doc.text('BARCODE', 20, y); doc.text('DRUG', 65, y); doc.text('STATUS', 145, y); doc.text('CONFIDENCE', 170, y); y += 6;
+      doc.setFontSize(8); doc.text('BARCODE', 20, y); doc.text('DRUG', 65, y); doc.text('STATUS', 145, y); y += 6;
       items.forEach(item => {
         if (y > 270) { doc.addPage(); y = 20; }
         doc.text(item.barcode.slice(0, 20), 20, y); doc.text(item.name.slice(0, 35), 65, y);
-        doc.text(item.status.toUpperCase(), 145, y); doc.text(`${item.confidence}%`, 170, y); y += 5;
+        doc.text(item.status.toUpperCase(), 145, y); y += 5;
       });
       
       const expiringItems = items.filter(i => i.expiry_info && i.expiry_info.status === 'expiring_soon');
@@ -146,19 +137,14 @@ export default function BatchVerification() {
       
       doc.setFontSize(7);
       doc.setTextColor(100);
-      doc.text(`Cryptographic Audit Hash: ${audit_hash}`, 20, 290);
+      doc.text(`Recorded audit reference: ${audit_hash}. This does not establish physical authenticity.`, 20, 290);
       doc.save('pharmatrace-batch-report.pdf');
-    } catch (err) { console.error('PDF export error:', err); }
+    } catch (err) { setExportError(`PDF export unavailable: ${err.message}`); }
   };
 
-  const passCount = items.filter(i => i.status === 'pass').length;
-  const failCount = items.filter(i => i.status === 'fail' || i.status === 'failed').length;
+  const passCount = items.filter(i => i.status === 'identifier_verified').length;
+  const errorCount = items.filter(i => i.status === 'service_error').length;
   const recallCount = items.filter(i => i.status === 'recalled').length;
-  const totalProcessed = items.filter(i => i.status !== 'pending' && i.status !== 'verifying').length;
-  const passRate = totalProcessed > 0 ? Math.round(passCount / totalProcessed * 100) : 0;
-  
-  const passRateColor = passRate >= 98 ? 'var(--safe)' : passRate >= 90 ? 'var(--warn)' : 'var(--danger)';
-
   return (
     <div className="page">
       <div className="container" style={{ maxWidth: 800 }}>
@@ -170,7 +156,7 @@ export default function BatchVerification() {
               <span className="hero__tag-dot" /> Health Worker Tools
             </div>
             <h1 style={{ fontSize: '2rem', fontWeight: 900, letterSpacing: '-0.04em' }}>Batch Verification</h1>
-            <p style={{ color: 'var(--text-3)', fontSize: '0.9375rem', marginTop: '0.35rem' }}>Rapid-scan mode — verify multiple drugs against live FDA databases</p>
+            <p style={{ color: 'var(--text-3)', fontSize: '0.9375rem', marginTop: '0.35rem' }}>Check multiple identifiers against available sources. An unavailable source leaves the result inconclusive.</p>
           </div>
           {items.length > 0 && (
             <button className="btn btn--secondary" onClick={exportPDF} id="btn-export-pdf">
@@ -185,6 +171,7 @@ export default function BatchVerification() {
             <div style={{ flex: 1 }}>
               <label className="form-label" htmlFor="batch-barcode">Scan or Enter Barcode</label>
               <input ref={inputRef} id="batch-barcode" type="text" value={barcodeInput}
+                maxLength={2048}
                 onChange={(e) => setBarcodeInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && addItem(barcodeInput)}
                 placeholder="Scan barcode or type NDC — press Enter" autoComplete="off" autoFocus />
@@ -201,11 +188,11 @@ export default function BatchVerification() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: '0.65rem', marginBottom: '1.25rem' }}>
             {[
               { val: items.length, label: 'Total Scans', color: 'var(--text-1)' },
-              { val: passCount, label: 'Passed', color: 'var(--safe)' },
-              { val: failCount, label: 'Failed', color: 'var(--danger)' },
-              { val: items.filter(i => i.status === 'expiry_warning').length, label: 'Expiring Soon', color: 'var(--warn)' },
-              { val: recallCount, label: 'Recalls', color: 'var(--danger)' },
-              { val: `${passRate}%`, label: 'Pass Rate', color: passRateColor },
+              { val: passCount, label: 'Identifier verified', color: 'var(--text-2)' },
+              { val: errorCount, label: 'Source errors', color: 'var(--text-2)' },
+              { val: items.filter(i => i.expiry_info?.status === 'expiring_soon').length, label: 'Expiring Soon', color: 'var(--warn)' },
+              { val: recallCount, label: 'Matched alerts', color: 'var(--danger)' },
+              { val: items.filter(i => i.status === 'inconclusive').length, label: 'Inconclusive', color: 'var(--text-2)' },
             ].map((s, i) => (
               <div key={i} className="card" style={{ textAlign: 'center', padding: '0.85rem' }}>
                 <div style={{ fontFamily: 'var(--mono)', fontSize: '1.25rem', fontWeight: 700, color: s.color }}>{s.val}</div>
@@ -221,15 +208,15 @@ export default function BatchVerification() {
             <div className="batch-list">
               {items.map(item => (
                 <div key={item.id} className="batch-item" style={item.highlight ? { background: 'var(--warn-bg)', transition: 'background 0.3s' } : {}}>
-                  <span className={`batch-item__status batch-item__status--${item.status === 'failed' || item.status === 'recalled' ? 'fail' : item.status === 'verifying' ? 'warn' : item.status === 'expiry_warning' ? 'warn' : item.status}`} />
+                  <span className={`batch-item__status batch-item__status--${item.status === 'recalled' ? 'fail' : item.status === 'verifying' ? 'warn' : item.status === 'expiry_warning' ? 'warn' : item.status === 'service_error' ? 'inconclusive' : item.status}`} />
                   <span style={{ fontFamily: 'var(--mono)', fontSize: '0.6875rem', color: 'var(--text-3)', width: 90, flexShrink: 0 }}>{item.barcode}</span>
                   <span className="batch-item__name">{item.name}</span>
                   <span className="batch-item__confidence" style={{
-                    color: item.status === 'failed' ? 'var(--danger)' : item.status === 'recalled' ? 'var(--danger)' : item.confidence >= 80 ? 'var(--safe)' : item.confidence >= 50 ? 'var(--warn)' : 'var(--danger)'
+                    color: item.status === 'recalled' ? 'var(--danger)' : 'var(--text-2)'
                   }}>
-                     {item.status === 'pending' ? '…' : item.status === 'verifying' ? '...' : `${item.confidence}%`}
+                     {item.status === 'pending' ? 'Queued' : item.status === 'verifying' ? 'Checking…' : item.status === 'service_error' ? 'Source unavailable' : item.status === 'identifier_verified' ? 'Identifier verified by issuer' : item.status === 'inconclusive' ? 'Further verification required' : 'Review result'}
                   </span>
-                  {item.status === 'failed' && (
+                  {item.status === 'service_error' && (
                      <button onClick={() => retryItem(item.id)} style={{ marginLeft: '10px', background: 'var(--bg-tertiary)', border: 'none', padding: '4px 8px', borderRadius: '4px', cursor: 'pointer', fontSize: '0.75rem' }}>Retry</button>
                   )}
                 </div>
@@ -237,6 +224,8 @@ export default function BatchVerification() {
             </div>
           </div>
         )}
+
+        {exportError && <p role="alert" className="workspace-panel workspace-error">{exportError}</p>}
 
         {items.length === 0 && (
           <div style={{ textAlign: 'center', padding: '4rem 0', color: 'var(--text-3)' }}>

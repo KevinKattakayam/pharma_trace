@@ -1,0 +1,828 @@
+{
+  "version": "synthetic-text-render-v1-2026-12-08",
+  "dataset": "synthetic text renderings only",
+  "development_cases": 1,
+  "frozen_cases": 7,
+  "genuine_packaging_images": 0,
+  "engine": "system Tesseract CLI; production browser uses Tesseract.js and is not measured here",
+  "methods": {
+    "E0_raw_tesseract": {
+      "overall": {
+        "cases": 7,
+        "exact_field_accuracy": 0.771,
+        "batch_accuracy": 0.714,
+        "strength_accuracy": 0.714,
+        "expiry_accuracy": 0.714,
+        "ingredient_accuracy": 0.857,
+        "incorrect_returned_field_rate": 0.156,
+        "missing_field_rate": 0.086,
+        "character_error_rate": 0.08,
+        "word_error_rate": 0.114,
+        "mean_latency_ms": 209.8
+      },
+      "clean": {
+        "cases": 2,
+        "exact_field_accuracy": 1.0,
+        "batch_accuracy": 1.0,
+        "strength_accuracy": 1.0,
+        "expiry_accuracy": 1.0,
+        "ingredient_accuracy": 1.0,
+        "incorrect_returned_field_rate": 0.0,
+        "missing_field_rate": 0.0,
+        "character_error_rate": 0.026,
+        "word_error_rate": 0.0,
+        "mean_latency_ms": 216.5
+      },
+      "degraded": {
+        "cases": 5,
+        "exact_field_accuracy": 0.68,
+        "batch_accuracy": 0.6,
+        "strength_accuracy": 0.6,
+        "expiry_accuracy": 0.6,
+        "ingredient_accuracy": 0.8,
+        "incorrect_returned_field_rate": 0.227,
+        "missing_field_rate": 0.12,
+        "character_error_rate": 0.102,
+        "word_error_rate": 0.16,
+        "mean_latency_ms": 207.1
+      },
+      "rows": [
+        {
+          "case": "clean_alpha",
+          "kind": "clean",
+          "truth": "BRAND: ALPHA\nCONTAINS: PARACETAMOL\nSTRENGTH: 500 mg\nBATCH: B12345\nEXP: 12/2027\nMFG BY: ACME LABS",
+          "recognized": "BRAND: ALPHA\nCONTAINS: PARACETAMOL\nSTRENGTH: 500 mg\nBATCH: B12345\n\nEXP: 12/2027\n\nMFG BY: ACME LABS",
+          "expected": {
+            "batch": "B12345",
+            "expiry": "12/2027",
+            "strength": "500 mg",
+            "ingredient": "PARACETAMOL",
+            "manufacturer": "ACME LABS"
+          },
+          "fields": {
+            "brand_name": "ALPHA",
+            "ingredient": "PARACETAMOL",
+            "batch": "B12345",
+            "expiry": "12/2027",
+            "strength": "500 mg",
+            "manufacturer": "ACME LABS"
+          },
+          "quality": {
+            "version": "pillow-quality-v1",
+            "state": "adequate_for_inspection",
+            "width": 900,
+            "height": 460,
+            "artifact_hash": "02b3b6fd7a542ce254fda22777f26505f293b5ed5095cfea57ed4eb7355d9bfb",
+            "findings": []
+          },
+          "characters": 2,
+          "words": 0,
+          "latency_ms": 184.9
+        },
+        {
+          "case": "clean_beta",
+          "kind": "clean",
+          "truth": "BRAND: BETA\nCONTAINS: PARACETAMOL\nSTRENGTH: 250 mg\nBATCH: C86720\nEXP: 12/2027\nMFG BY: ACME LABS",
+          "recognized": "BRAND: BETA\n\nCONTAINS: PARACETAMOL\nSTRENGTH: 250 mg\nBATCH: C86720\n\nEXP: 12/2027\n\nMFG BY: ACME LABS",
+          "expected": {
+            "batch": "C86720",
+            "expiry": "12/2027",
+            "strength": "250 mg",
+            "ingredient": "PARACETAMOL",
+            "manufacturer": "ACME LABS"
+          },
+          "fields": {
+            "brand_name": "BETA",
+            "ingredient": "PARACETAMOL",
+            "batch": "C86720",
+            "expiry": "12/2027",
+            "strength": "250 mg",
+            "manufacturer": "ACME LABS"
+          },
+          "quality": {
+            "version": "pillow-quality-v1",
+            "state": "adequate_for_inspection",
+            "width": 900,
+            "height": 460,
+            "artifact_hash": "b33aa9d6cda85ff493e513e4205944d611d46c6bf12700facad97253db34b6b4",
+            "findings": []
+          },
+          "characters": 3,
+          "words": 0,
+          "latency_ms": 248.1
+        },
+        {
+          "case": "low_resolution",
+          "kind": "low_resolution",
+          "truth": "BRAND: GAMMA\nCONTAINS: PARACETAMOL\nSTRENGTH: 1000 mg\nBATCH: D55231\nEXP: 12/2027\nMFG BY: ACME LABS",
+          "recognized": "BRAND: GAMMA\n\u2018CONTAINS: PARACETAMOL\nSTRENGTH: 1000 mg\nBATCH: 055231\n\nxP: 12/2027\n\nMFG BY: ACME LABS,",
+          "expected": {
+            "batch": "D55231",
+            "expiry": "12/2027",
+            "strength": "1000 mg",
+            "ingredient": "PARACETAMOL",
+            "manufacturer": "ACME LABS"
+          },
+          "fields": {
+            "brand_name": "GAMMA",
+            "ingredient": "PARACETAMOL",
+            "batch": "055231",
+            "strength": "1000 mg",
+            "manufacturer": "ACME LABS,"
+          },
+          "quality": {
+            "version": "pillow-quality-v1",
+            "state": "requires_improvement",
+            "width": 300,
+            "height": 154,
+            "artifact_hash": "5c138edd8ce7bc0275de95dfb0acf5614b5f6c7e3b14b18d077997431c4ff00d",
+            "findings": [
+              {
+                "code": "low_resolution",
+                "explanation": "Small text may be unreadable at this resolution.",
+                "action": "Move closer to the printed field and keep the full field in view."
+              }
+            ]
+          },
+          "characters": 5,
+          "words": 4,
+          "latency_ms": 144.7
+        },
+        {
+          "case": "motion_blur",
+          "kind": "blur",
+          "truth": "BRAND: OMEGA\nCONTAINS: PARACETAMOL\nSTRENGTH: 750 mg\nBATCH: F11005\nEXP: 12/2027\nMFG BY: ACME LABS",
+          "recognized": "BRAND: OMEGA\nCONTAINS: PARACETAMOL\nSTRENGTH: 750 mg\nBATCH: F11005\n\nEXP: 12/2027\n\nMFG BY: ACME LABS",
+          "expected": {
+            "batch": "F11005",
+            "expiry": "12/2027",
+            "strength": "750 mg",
+            "ingredient": "PARACETAMOL",
+            "manufacturer": "ACME LABS"
+          },
+          "fields": {
+            "brand_name": "OMEGA",
+            "ingredient": "PARACETAMOL",
+            "batch": "F11005",
+            "expiry": "12/2027",
+            "strength": "750 mg",
+            "manufacturer": "ACME LABS"
+          },
+          "quality": {
+            "version": "pillow-quality-v1",
+            "state": "requires_improvement",
+            "width": 900,
+            "height": 460,
+            "artifact_hash": "02fa028175158fcb818afe9f65d1d466abb1108f7b71ce5f857a79512a5d4c13",
+            "findings": [
+              {
+                "code": "low_contrast",
+                "explanation": "Printed text has little contrast.",
+                "action": "Use even lighting and avoid reflections."
+              }
+            ]
+          },
+          "characters": 2,
+          "words": 0,
+          "latency_ms": 206.1
+        },
+        {
+          "case": "rotation",
+          "kind": "rotation",
+          "truth": "BRAND: SIGMA\nCONTAINS: PARACETAMOL\nSTRENGTH: 125 mg\nBATCH: G77021\nEXP: 12/2027\nMFG BY: ACME LABS",
+          "recognized": "BRAND: siGMA\nCONTAINS: PARACETAMOL\nSTRENGTH: 425 mg\nBATCH: 677021\nEXP: 42/2027\nMFG BY: ACME LABS",
+          "expected": {
+            "batch": "G77021",
+            "expiry": "12/2027",
+            "strength": "125 mg",
+            "ingredient": "PARACETAMOL",
+            "manufacturer": "ACME LABS"
+          },
+          "fields": {
+            "brand_name": "siGMA",
+            "ingredient": "PARACETAMOL",
+            "batch": "677021",
+            "expiry": "42/2027",
+            "strength": "425 mg",
+            "manufacturer": "ACME LABS"
+          },
+          "quality": {
+            "version": "pillow-quality-v1",
+            "state": "adequate_for_inspection",
+            "width": 900,
+            "height": 460,
+            "artifact_hash": "490b1ec4acbad768e263f8543b85bfc8b503276d246b93a15cee5c19c2cf7a50",
+            "findings": []
+          },
+          "characters": 3,
+          "words": 3,
+          "latency_ms": 234.7
+        },
+        {
+          "case": "glare",
+          "kind": "glare",
+          "truth": "BRAND: THETA\nCONTAINS: PARACETAMOL\nSTRENGTH: 200 mg\nBATCH: H66110\nEXP: 12/2027\nMFG BY: ACME LABS",
+          "recognized": "BRAND: THETA\nCONTAINS: PARACETAMOL\nSTRENGTH: 200 mo\nBATCH: H66110\n\nEXP: 12/2027\n\nMFG BY: ACME LABS",
+          "expected": {
+            "batch": "H66110",
+            "expiry": "12/2027",
+            "strength": "200 mg",
+            "ingredient": "PARACETAMOL",
+            "manufacturer": "ACME LABS"
+          },
+          "fields": {
+            "brand_name": "THETA",
+            "ingredient": "PARACETAMOL",
+            "batch": "H66110",
+            "expiry": "12/2027",
+            "manufacturer": "ACME LABS"
+          },
+          "quality": {
+            "version": "pillow-quality-v1",
+            "state": "adequate_for_inspection",
+            "width": 900,
+            "height": 460,
+            "artifact_hash": "96c2fe4f5989edc455cb6cd1662a373c9a1f3b476f7ad99fb0184bfaadc8aa11",
+            "findings": []
+          },
+          "characters": 3,
+          "words": 1,
+          "latency_ms": 247.9
+        },
+        {
+          "case": "partial_crop",
+          "kind": "crop",
+          "truth": "BRAND: ZETA\nCONTAINS: PARACETAMOL\nSTRENGTH: 600 mg\nBATCH: J40881\nEXP: 12/2027\nMFG BY: ACME LABS",
+          "recognized": "STRENGTH: 600 mg\nBATCH: J40881\n\nEXP: 12/2027\n\nMFG BY: ACME LABS",
+          "expected": {
+            "batch": "J40881",
+            "expiry": "12/2027",
+            "strength": "600 mg",
+            "ingredient": "PARACETAMOL",
+            "manufacturer": "ACME LABS"
+          },
+          "fields": {
+            "batch": "J40881",
+            "expiry": "12/2027",
+            "strength": "600 mg",
+            "manufacturer": "ACME LABS"
+          },
+          "quality": {
+            "version": "pillow-quality-v1",
+            "state": "adequate_for_inspection",
+            "width": 760,
+            "height": 340,
+            "artifact_hash": "74671efab8f09d645905eca8c4282559bb7fa71f77702d434f8001ceddc026ac",
+            "findings": []
+          },
+          "characters": 36,
+          "words": 4,
+          "latency_ms": 201.9
+        }
+      ]
+    },
+    "E1_preprocessed_tesseract": {
+      "overall": {
+        "cases": 7,
+        "exact_field_accuracy": 0.857,
+        "batch_accuracy": 0.857,
+        "strength_accuracy": 0.857,
+        "expiry_accuracy": 0.857,
+        "ingredient_accuracy": 0.857,
+        "incorrect_returned_field_rate": 0.091,
+        "missing_field_rate": 0.057,
+        "character_error_rate": 0.077,
+        "word_error_rate": 0.086,
+        "mean_latency_ms": 260.6
+      },
+      "clean": {
+        "cases": 2,
+        "exact_field_accuracy": 1.0,
+        "batch_accuracy": 1.0,
+        "strength_accuracy": 1.0,
+        "expiry_accuracy": 1.0,
+        "ingredient_accuracy": 1.0,
+        "incorrect_returned_field_rate": 0.0,
+        "missing_field_rate": 0.0,
+        "character_error_rate": 0.026,
+        "word_error_rate": 0.0,
+        "mean_latency_ms": 269.5
+      },
+      "degraded": {
+        "cases": 5,
+        "exact_field_accuracy": 0.8,
+        "batch_accuracy": 0.8,
+        "strength_accuracy": 0.8,
+        "expiry_accuracy": 0.8,
+        "ingredient_accuracy": 0.8,
+        "incorrect_returned_field_rate": 0.13,
+        "missing_field_rate": 0.08,
+        "character_error_rate": 0.098,
+        "word_error_rate": 0.12,
+        "mean_latency_ms": 257.1
+      },
+      "rows": [
+        {
+          "case": "clean_alpha",
+          "kind": "clean",
+          "truth": "BRAND: ALPHA\nCONTAINS: PARACETAMOL\nSTRENGTH: 500 mg\nBATCH: B12345\nEXP: 12/2027\nMFG BY: ACME LABS",
+          "recognized": "BRAND: ALPHA\nCONTAINS: PARACETAMOL\nSTRENGTH: 500 mg\nBATCH: B12345\n\nEXP: 12/2027\n\nMFG BY: ACME LABS",
+          "expected": {
+            "batch": "B12345",
+            "expiry": "12/2027",
+            "strength": "500 mg",
+            "ingredient": "PARACETAMOL",
+            "manufacturer": "ACME LABS"
+          },
+          "fields": {
+            "brand_name": "ALPHA",
+            "ingredient": "PARACETAMOL",
+            "batch": "B12345",
+            "expiry": "12/2027",
+            "strength": "500 mg",
+            "manufacturer": "ACME LABS"
+          },
+          "quality": {
+            "version": "pillow-quality-v1",
+            "state": "adequate_for_inspection",
+            "width": 900,
+            "height": 460,
+            "artifact_hash": "02b3b6fd7a542ce254fda22777f26505f293b5ed5095cfea57ed4eb7355d9bfb",
+            "findings": []
+          },
+          "characters": 2,
+          "words": 0,
+          "latency_ms": 270.8
+        },
+        {
+          "case": "clean_beta",
+          "kind": "clean",
+          "truth": "BRAND: BETA\nCONTAINS: PARACETAMOL\nSTRENGTH: 250 mg\nBATCH: C86720\nEXP: 12/2027\nMFG BY: ACME LABS",
+          "recognized": "BRAND: BETA\n\nCONTAINS: PARACETAMOL\nSTRENGTH: 250 mg\nBATCH: C86720\n\nEXP: 12/2027\n\nMFG BY: ACME LABS",
+          "expected": {
+            "batch": "C86720",
+            "expiry": "12/2027",
+            "strength": "250 mg",
+            "ingredient": "PARACETAMOL",
+            "manufacturer": "ACME LABS"
+          },
+          "fields": {
+            "brand_name": "BETA",
+            "ingredient": "PARACETAMOL",
+            "batch": "C86720",
+            "expiry": "12/2027",
+            "strength": "250 mg",
+            "manufacturer": "ACME LABS"
+          },
+          "quality": {
+            "version": "pillow-quality-v1",
+            "state": "adequate_for_inspection",
+            "width": 900,
+            "height": 460,
+            "artifact_hash": "b33aa9d6cda85ff493e513e4205944d611d46c6bf12700facad97253db34b6b4",
+            "findings": []
+          },
+          "characters": 3,
+          "words": 0,
+          "latency_ms": 268.2
+        },
+        {
+          "case": "low_resolution",
+          "kind": "low_resolution",
+          "truth": "BRAND: GAMMA\nCONTAINS: PARACETAMOL\nSTRENGTH: 1000 mg\nBATCH: D55231\nEXP: 12/2027\nMFG BY: ACME LABS",
+          "recognized": "BRAND: GAMMA\nCONTAINS: PARACETAMOL\nSTRENGTH: 1000 mg\nBATCH: D55231\n\nEXP: 12/2027\n\nMFG BY: ACME LABS",
+          "expected": {
+            "batch": "D55231",
+            "expiry": "12/2027",
+            "strength": "1000 mg",
+            "ingredient": "PARACETAMOL",
+            "manufacturer": "ACME LABS"
+          },
+          "fields": {
+            "brand_name": "GAMMA",
+            "ingredient": "PARACETAMOL",
+            "batch": "D55231",
+            "expiry": "12/2027",
+            "strength": "1000 mg",
+            "manufacturer": "ACME LABS"
+          },
+          "quality": {
+            "version": "pillow-quality-v1",
+            "state": "requires_improvement",
+            "width": 300,
+            "height": 154,
+            "artifact_hash": "5c138edd8ce7bc0275de95dfb0acf5614b5f6c7e3b14b18d077997431c4ff00d",
+            "findings": [
+              {
+                "code": "low_resolution",
+                "explanation": "Small text may be unreadable at this resolution.",
+                "action": "Move closer to the printed field and keep the full field in view."
+              }
+            ]
+          },
+          "characters": 2,
+          "words": 0,
+          "latency_ms": 215.7
+        },
+        {
+          "case": "motion_blur",
+          "kind": "blur",
+          "truth": "BRAND: OMEGA\nCONTAINS: PARACETAMOL\nSTRENGTH: 750 mg\nBATCH: F11005\nEXP: 12/2027\nMFG BY: ACME LABS",
+          "recognized": "BRAND OMEGA\nCONTAINS: PARACETAMOL\nSTRENGTH: 750 mg\nBATCH: F11005\n\nEXP: 12/2027\n\nMFG BY. ACME LABS",
+          "expected": {
+            "batch": "F11005",
+            "expiry": "12/2027",
+            "strength": "750 mg",
+            "ingredient": "PARACETAMOL",
+            "manufacturer": "ACME LABS"
+          },
+          "fields": {
+            "ingredient": "PARACETAMOL",
+            "batch": "F11005",
+            "expiry": "12/2027",
+            "strength": "750 mg",
+            "manufacturer": ". ACME LABS"
+          },
+          "quality": {
+            "version": "pillow-quality-v1",
+            "state": "requires_improvement",
+            "width": 900,
+            "height": 460,
+            "artifact_hash": "02fa028175158fcb818afe9f65d1d466abb1108f7b71ce5f857a79512a5d4c13",
+            "findings": [
+              {
+                "code": "low_contrast",
+                "explanation": "Printed text has little contrast.",
+                "action": "Use even lighting and avoid reflections."
+              }
+            ]
+          },
+          "characters": 4,
+          "words": 2,
+          "latency_ms": 294.9
+        },
+        {
+          "case": "rotation",
+          "kind": "rotation",
+          "truth": "BRAND: SIGMA\nCONTAINS: PARACETAMOL\nSTRENGTH: 125 mg\nBATCH: G77021\nEXP: 12/2027\nMFG BY: ACME LABS",
+          "recognized": "BRAND: SIGMA\nCONTAINS: PARACETAMOL\nSTRENGTH: 125 mg\nBATCH: 677021\nEXP: 42/2027\nMFG BY: ACME LABS",
+          "expected": {
+            "batch": "G77021",
+            "expiry": "12/2027",
+            "strength": "125 mg",
+            "ingredient": "PARACETAMOL",
+            "manufacturer": "ACME LABS"
+          },
+          "fields": {
+            "brand_name": "SIGMA",
+            "ingredient": "PARACETAMOL",
+            "batch": "677021",
+            "expiry": "42/2027",
+            "strength": "125 mg",
+            "manufacturer": "ACME LABS"
+          },
+          "quality": {
+            "version": "pillow-quality-v1",
+            "state": "adequate_for_inspection",
+            "width": 900,
+            "height": 460,
+            "artifact_hash": "490b1ec4acbad768e263f8543b85bfc8b503276d246b93a15cee5c19c2cf7a50",
+            "findings": []
+          },
+          "characters": 2,
+          "words": 2,
+          "latency_ms": 269.0
+        },
+        {
+          "case": "glare",
+          "kind": "glare",
+          "truth": "BRAND: THETA\nCONTAINS: PARACETAMOL\nSTRENGTH: 200 mg\nBATCH: H66110\nEXP: 12/2027\nMFG BY: ACME LABS",
+          "recognized": "BRAND: THETA\nCONTAINS: PARACETAMOL\nSTRENGTH: 200 mo\nBATCH: H66110\n\nEXP: 12/2027\n\nMFG BY: ACME LABS",
+          "expected": {
+            "batch": "H66110",
+            "expiry": "12/2027",
+            "strength": "200 mg",
+            "ingredient": "PARACETAMOL",
+            "manufacturer": "ACME LABS"
+          },
+          "fields": {
+            "brand_name": "THETA",
+            "ingredient": "PARACETAMOL",
+            "batch": "H66110",
+            "expiry": "12/2027",
+            "manufacturer": "ACME LABS"
+          },
+          "quality": {
+            "version": "pillow-quality-v1",
+            "state": "adequate_for_inspection",
+            "width": 900,
+            "height": 460,
+            "artifact_hash": "96c2fe4f5989edc455cb6cd1662a373c9a1f3b476f7ad99fb0184bfaadc8aa11",
+            "findings": []
+          },
+          "characters": 3,
+          "words": 1,
+          "latency_ms": 282.5
+        },
+        {
+          "case": "partial_crop",
+          "kind": "crop",
+          "truth": "BRAND: ZETA\nCONTAINS: PARACETAMOL\nSTRENGTH: 600 mg\nBATCH: J40881\nEXP: 12/2027\nMFG BY: ACME LABS",
+          "recognized": "STRENGTH: 600 mg\nBATCH: J40881\n\nEXP: 12/2027\n\nMFG BY: ACME LABS",
+          "expected": {
+            "batch": "J40881",
+            "expiry": "12/2027",
+            "strength": "600 mg",
+            "ingredient": "PARACETAMOL",
+            "manufacturer": "ACME LABS"
+          },
+          "fields": {
+            "batch": "J40881",
+            "expiry": "12/2027",
+            "strength": "600 mg",
+            "manufacturer": "ACME LABS"
+          },
+          "quality": {
+            "version": "pillow-quality-v1",
+            "state": "adequate_for_inspection",
+            "width": 760,
+            "height": 340,
+            "artifact_hash": "74671efab8f09d645905eca8c4282559bb7fa71f77702d434f8001ceddc026ac",
+            "findings": []
+          },
+          "characters": 36,
+          "words": 4,
+          "latency_ms": 223.2
+        }
+      ]
+    },
+    "E2_quality_gated": {
+      "overall": {
+        "cases": 7,
+        "exact_field_accuracy": 0.714,
+        "batch_accuracy": 0.714,
+        "strength_accuracy": 0.714,
+        "expiry_accuracy": 0.714,
+        "ingredient_accuracy": 0.714,
+        "incorrect_returned_field_rate": 0.107,
+        "missing_field_rate": 0.2,
+        "character_error_rate": 0.077,
+        "word_error_rate": 0.086,
+        "mean_latency_ms": 264.2
+      },
+      "clean": {
+        "cases": 2,
+        "exact_field_accuracy": 1.0,
+        "batch_accuracy": 1.0,
+        "strength_accuracy": 1.0,
+        "expiry_accuracy": 1.0,
+        "ingredient_accuracy": 1.0,
+        "incorrect_returned_field_rate": 0.0,
+        "missing_field_rate": 0.0,
+        "character_error_rate": 0.026,
+        "word_error_rate": 0.0,
+        "mean_latency_ms": 274.9
+      },
+      "degraded": {
+        "cases": 5,
+        "exact_field_accuracy": 0.6,
+        "batch_accuracy": 0.6,
+        "strength_accuracy": 0.6,
+        "expiry_accuracy": 0.6,
+        "ingredient_accuracy": 0.6,
+        "incorrect_returned_field_rate": 0.167,
+        "missing_field_rate": 0.28,
+        "character_error_rate": 0.098,
+        "word_error_rate": 0.12,
+        "mean_latency_ms": 259.9
+      },
+      "rows": [
+        {
+          "case": "clean_alpha",
+          "kind": "clean",
+          "truth": "BRAND: ALPHA\nCONTAINS: PARACETAMOL\nSTRENGTH: 500 mg\nBATCH: B12345\nEXP: 12/2027\nMFG BY: ACME LABS",
+          "recognized": "BRAND: ALPHA\nCONTAINS: PARACETAMOL\nSTRENGTH: 500 mg\nBATCH: B12345\n\nEXP: 12/2027\n\nMFG BY: ACME LABS",
+          "expected": {
+            "batch": "B12345",
+            "expiry": "12/2027",
+            "strength": "500 mg",
+            "ingredient": "PARACETAMOL",
+            "manufacturer": "ACME LABS"
+          },
+          "fields": {
+            "brand_name": "ALPHA",
+            "ingredient": "PARACETAMOL",
+            "batch": "B12345",
+            "expiry": "12/2027",
+            "strength": "500 mg",
+            "manufacturer": "ACME LABS"
+          },
+          "quality": {
+            "version": "pillow-quality-v1",
+            "state": "adequate_for_inspection",
+            "width": 900,
+            "height": 460,
+            "artifact_hash": "02b3b6fd7a542ce254fda22777f26505f293b5ed5095cfea57ed4eb7355d9bfb",
+            "findings": []
+          },
+          "characters": 2,
+          "words": 0,
+          "latency_ms": 270.0
+        },
+        {
+          "case": "clean_beta",
+          "kind": "clean",
+          "truth": "BRAND: BETA\nCONTAINS: PARACETAMOL\nSTRENGTH: 250 mg\nBATCH: C86720\nEXP: 12/2027\nMFG BY: ACME LABS",
+          "recognized": "BRAND: BETA\n\nCONTAINS: PARACETAMOL\nSTRENGTH: 250 mg\nBATCH: C86720\n\nEXP: 12/2027\n\nMFG BY: ACME LABS",
+          "expected": {
+            "batch": "C86720",
+            "expiry": "12/2027",
+            "strength": "250 mg",
+            "ingredient": "PARACETAMOL",
+            "manufacturer": "ACME LABS"
+          },
+          "fields": {
+            "brand_name": "BETA",
+            "ingredient": "PARACETAMOL",
+            "batch": "C86720",
+            "expiry": "12/2027",
+            "strength": "250 mg",
+            "manufacturer": "ACME LABS"
+          },
+          "quality": {
+            "version": "pillow-quality-v1",
+            "state": "adequate_for_inspection",
+            "width": 900,
+            "height": 460,
+            "artifact_hash": "b33aa9d6cda85ff493e513e4205944d611d46c6bf12700facad97253db34b6b4",
+            "findings": []
+          },
+          "characters": 3,
+          "words": 0,
+          "latency_ms": 279.9
+        },
+        {
+          "case": "low_resolution",
+          "kind": "low_resolution",
+          "truth": "BRAND: GAMMA\nCONTAINS: PARACETAMOL\nSTRENGTH: 1000 mg\nBATCH: D55231\nEXP: 12/2027\nMFG BY: ACME LABS",
+          "recognized": "BRAND: GAMMA\nCONTAINS: PARACETAMOL\nSTRENGTH: 1000 mg\nBATCH: D55231\n\nEXP: 12/2027\n\nMFG BY: ACME LABS",
+          "expected": {
+            "batch": "D55231",
+            "expiry": "12/2027",
+            "strength": "1000 mg",
+            "ingredient": "PARACETAMOL",
+            "manufacturer": "ACME LABS"
+          },
+          "fields": {},
+          "quality": {
+            "version": "pillow-quality-v1",
+            "state": "requires_improvement",
+            "width": 300,
+            "height": 154,
+            "artifact_hash": "5c138edd8ce7bc0275de95dfb0acf5614b5f6c7e3b14b18d077997431c4ff00d",
+            "findings": [
+              {
+                "code": "low_resolution",
+                "explanation": "Small text may be unreadable at this resolution.",
+                "action": "Move closer to the printed field and keep the full field in view."
+              }
+            ]
+          },
+          "characters": 2,
+          "words": 0,
+          "latency_ms": 170.4
+        },
+        {
+          "case": "motion_blur",
+          "kind": "blur",
+          "truth": "BRAND: OMEGA\nCONTAINS: PARACETAMOL\nSTRENGTH: 750 mg\nBATCH: F11005\nEXP: 12/2027\nMFG BY: ACME LABS",
+          "recognized": "BRAND OMEGA\nCONTAINS: PARACETAMOL\nSTRENGTH: 750 mg\nBATCH: F11005\n\nEXP: 12/2027\n\nMFG BY. ACME LABS",
+          "expected": {
+            "batch": "F11005",
+            "expiry": "12/2027",
+            "strength": "750 mg",
+            "ingredient": "PARACETAMOL",
+            "manufacturer": "ACME LABS"
+          },
+          "fields": {
+            "ingredient": "PARACETAMOL",
+            "batch": "F11005",
+            "expiry": "12/2027",
+            "strength": "750 mg",
+            "manufacturer": ". ACME LABS"
+          },
+          "quality": {
+            "version": "pillow-quality-v1",
+            "state": "requires_improvement",
+            "width": 900,
+            "height": 460,
+            "artifact_hash": "02fa028175158fcb818afe9f65d1d466abb1108f7b71ce5f857a79512a5d4c13",
+            "findings": [
+              {
+                "code": "low_contrast",
+                "explanation": "Printed text has little contrast.",
+                "action": "Use even lighting and avoid reflections."
+              }
+            ]
+          },
+          "characters": 4,
+          "words": 2,
+          "latency_ms": 319.6
+        },
+        {
+          "case": "rotation",
+          "kind": "rotation",
+          "truth": "BRAND: SIGMA\nCONTAINS: PARACETAMOL\nSTRENGTH: 125 mg\nBATCH: G77021\nEXP: 12/2027\nMFG BY: ACME LABS",
+          "recognized": "BRAND: SIGMA\nCONTAINS: PARACETAMOL\nSTRENGTH: 125 mg\nBATCH: 677021\nEXP: 42/2027\nMFG BY: ACME LABS",
+          "expected": {
+            "batch": "G77021",
+            "expiry": "12/2027",
+            "strength": "125 mg",
+            "ingredient": "PARACETAMOL",
+            "manufacturer": "ACME LABS"
+          },
+          "fields": {
+            "brand_name": "SIGMA",
+            "ingredient": "PARACETAMOL",
+            "batch": "677021",
+            "expiry": "42/2027",
+            "strength": "125 mg",
+            "manufacturer": "ACME LABS"
+          },
+          "quality": {
+            "version": "pillow-quality-v1",
+            "state": "adequate_for_inspection",
+            "width": 900,
+            "height": 460,
+            "artifact_hash": "490b1ec4acbad768e263f8543b85bfc8b503276d246b93a15cee5c19c2cf7a50",
+            "findings": []
+          },
+          "characters": 2,
+          "words": 2,
+          "latency_ms": 312.2
+        },
+        {
+          "case": "glare",
+          "kind": "glare",
+          "truth": "BRAND: THETA\nCONTAINS: PARACETAMOL\nSTRENGTH: 200 mg\nBATCH: H66110\nEXP: 12/2027\nMFG BY: ACME LABS",
+          "recognized": "BRAND: THETA\nCONTAINS: PARACETAMOL\nSTRENGTH: 200 mo\nBATCH: H66110\n\nEXP: 12/2027\n\nMFG BY: ACME LABS",
+          "expected": {
+            "batch": "H66110",
+            "expiry": "12/2027",
+            "strength": "200 mg",
+            "ingredient": "PARACETAMOL",
+            "manufacturer": "ACME LABS"
+          },
+          "fields": {
+            "brand_name": "THETA",
+            "ingredient": "PARACETAMOL",
+            "batch": "H66110",
+            "expiry": "12/2027",
+            "manufacturer": "ACME LABS"
+          },
+          "quality": {
+            "version": "pillow-quality-v1",
+            "state": "adequate_for_inspection",
+            "width": 900,
+            "height": 460,
+            "artifact_hash": "96c2fe4f5989edc455cb6cd1662a373c9a1f3b476f7ad99fb0184bfaadc8aa11",
+            "findings": []
+          },
+          "characters": 3,
+          "words": 1,
+          "latency_ms": 286.6
+        },
+        {
+          "case": "partial_crop",
+          "kind": "crop",
+          "truth": "BRAND: ZETA\nCONTAINS: PARACETAMOL\nSTRENGTH: 600 mg\nBATCH: J40881\nEXP: 12/2027\nMFG BY: ACME LABS",
+          "recognized": "STRENGTH: 600 mg\nBATCH: J40881\n\nEXP: 12/2027\n\nMFG BY: ACME LABS",
+          "expected": {
+            "batch": "J40881",
+            "expiry": "12/2027",
+            "strength": "600 mg",
+            "ingredient": "PARACETAMOL",
+            "manufacturer": "ACME LABS"
+          },
+          "fields": {
+            "batch": "J40881",
+            "expiry": "12/2027",
+            "strength": "600 mg",
+            "manufacturer": "ACME LABS"
+          },
+          "quality": {
+            "version": "pillow-quality-v1",
+            "state": "adequate_for_inspection",
+            "width": 760,
+            "height": 340,
+            "artifact_hash": "74671efab8f09d645905eca8c4282559bb7fa71f77702d434f8001ceddc026ac",
+            "findings": []
+          },
+          "characters": 36,
+          "words": 4,
+          "latency_ms": 210.9
+        }
+      ]
+    }
+  }
+}

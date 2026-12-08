@@ -128,3 +128,43 @@ def test_upgrade_from_legacy_audit_chain_table(db):
     apply(db)
     append(db, "v1", '{"a":1}')
     assert python_verifies(chain(db))
+
+
+def test_phase7_envelope_constraints_and_service_access(db):
+    phase7 = (Path(__file__).resolve().parents[1] / "migrations" / "phase7_evidence_runs.sql").read_text()
+    statement = """INSERT INTO evidence_runs
+        (id,user_id,schema_version,policy_version,observations,decision,assessment)
+        VALUES (%s,'alice','1','1','[]','{}','{}')"""
+    with psycopg.connect(db, autocommit=True) as conn:
+        conn.execute("CREATE ROLE evidence_reader")
+        conn.execute("CREATE ROLE service_role BYPASSRLS")
+        conn.execute(phase7)
+        conn.execute(phase7)
+        conn.execute(statement, ("original",))
+        with pytest.raises(psycopg.errors.UniqueViolation):
+            conn.execute(statement, ("original",))
+        with pytest.raises(psycopg.errors.UniqueViolation), conn.transaction():
+            conn.execute(statement, ("rolled-back",))
+            conn.execute(statement, ("original",))
+        assert conn.execute("SELECT id FROM evidence_runs").fetchall() == [("original",)]
+        conn.execute("SET ROLE evidence_reader")
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            conn.execute("SELECT * FROM evidence_runs")
+        conn.execute("RESET ROLE")
+        conn.execute("SET ROLE service_role")
+        assert conn.execute("SELECT user_id FROM evidence_runs").fetchone() == ("alice",)
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            conn.execute("UPDATE evidence_runs SET user_id = 'bob'")
+
+    from concurrent.futures import ThreadPoolExecutor
+
+    def write_once(_):
+        with psycopg.connect(db, autocommit=True) as conn:
+            conn.execute("SET ROLE service_role")
+            return conn.execute(
+                statement + " ON CONFLICT (id) DO NOTHING RETURNING id", ("concurrent",)
+            ).fetchone()
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        winners = list(pool.map(write_once, range(8)))
+    assert winners.count(("concurrent",)) == 1

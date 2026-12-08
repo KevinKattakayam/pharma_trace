@@ -11,7 +11,7 @@ export default defineConfig({
       manifest: {
         name: 'PharmaTrace — Drug Verification',
         short_name: 'PharmaTrace',
-        description: 'AI-powered pharmaceutical verification and safety platform',
+        description: 'Evidence-based pharmaceutical information and verification',
         theme_color: '#0a0e1a',
         background_color: '#0a0e1a',
         display: 'standalone',
@@ -28,7 +28,8 @@ export default defineConfig({
       srcDir: 'src',
       filename: 'service-worker.js',
       injectManifest: {
-         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}']
+         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,wasm,gz}'],
+         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024
       }
     })
   ],

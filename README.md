@@ -1,64 +1,77 @@
 # PharmaTrace
 
-Medicine verification and safety tools for India and global users: scan a pack's barcode, GS1
-DataMatrix or India GSR 823(E) QR code, check it against registries, recalls and regulator
-quality alerts, and spot label inconsistencies that copied codes leave behind.
+PharmaTrace is a pharmaceutical evidence workspace for checking product identifiers, printed package claims, reference records and scoped regulatory information. It records what was observed, where it came from, what remains uncertain and why a verification decision changed. **No barcode, OCR result, registry match, valid serial, regulatory search or signed report establishes that a physical medicine is genuine or clinically safe.** Physical authenticity is `not_established`; chemical quality is `not_assessed`.
 
-> **What PharmaTrace can and cannot tell you.** A barcode, registry, OCR or AI result shows that a
-> *record exists* or that a *label is internally consistent*. It never proves that the physical pack
-> in your hand is genuine. Only an authoritative manufacturer/distributor serial check (an optional
-> integration, not configured by default) can return `authentic` or `counterfeit`. Nothing here is a
-> diagnosis, prescription or dosing instruction. If in doubt, do not use the medicine and ask a
-> pharmacist. See [docs/SAFETY.md](docs/SAFETY.md).
+Its core engineering components are the typed Pharmaceutical Evidence Engine, deterministic contradiction rules, pharmaceutical-aware candidate resolution, Adaptive Evidence Recovery, versioned regulatory source review, supported historical replay, optionally signed reports and freshness-aware offline bundles. Each preserves provenance and explicit limits rather than producing an overall authenticity percentage.
 
-## What it does
+## Application capabilities
 
-| Capability | How it works | Limits |
-|---|---|---|
-| Barcode / QR verification | Parses GTIN/EAN/UPC, NDC, GS1 (bracketed, raw, Digital Link) and GSR 823(E) QR; looks up openFDA and a bundled CDSCO dataset; checks openFDA and CDSCO recalls | Bundled CDSCO data = 2,255 approved molecules + 87 brand mappings, not a full brand/licence register |
-| **Pack Check** | Compares what the code encodes with the printed batch/expiry/mfg date; date logic; regulator alerts | Consistency only; a fully copied label passes |
-| **Batch-level regulator alerts** | Matches batch **and** product against loaded CDSCO NSQ/spurious alerts | Needs alert data imported via a reviewed CSV; ships with **sample data only** |
-| **Look-alike/sound-alike warnings** | Flags names close to registered names with different ingredients | Bundled corpus is ~257 usable names; load a licensed brand list (`scripts/import_brands.py`) for real coverage |
-| Verdicts with reasons | `unknown` (record match only), `suspicious` (+ reason codes), `authentic`/`counterfeit` (serial check only) | `requires_human_review` is true unless serial-verified |
-| **Pharmacy map** | Real OpenStreetMap locations (via `scripts/import_osm_pharmacies.py`) shown as *unverified*; community star rating only with 3+ reviews; "verified" only after a regulator approves a pharmacist's licence claim | A listing says a place exists, not that its stock is genuine |
-| **Price check (India)** | Compares the printed MRP with NPPA's notified ceiling price for scheduled (essential) medicines | Needs reviewed NPPA data; unlisted medicines return "no limit set", not "fine" |
-| Interactions, side effects, generics, cabinet, caregiver, clinic dashboards, PvPI ADR prefill, adverse events (FAERS), cold-chain context, offline PWA | See API docs | AI output is labelled and requires review |
-| Tamper-evident audit trail | SHA-256 hash chain; DB-side serialised append; append-only triggers | Tamper-*evident*, not immutable (see ADR-0003) |
+| Workflow | Implemented behavior | Important limit |
+| --- | --- | --- |
+| Barcode and image verification | Parses supported identifiers; extracts printed fields using on-device Tesseract.js; evaluates typed observations and contradictions | OCR and user-supplied text remain uncertain; original photos are processed transiently |
+| Medicine identity | Retrieves bounded candidates from the bundled CDSCO-oriented catalog and available reference services; normalizes pharmaceutical fields; abstains on ambiguity and hard incompatibilities | Bundled approval rows and brand mappings have unestablished review and freshness, so catalog matches are candidate leads |
+| Regulatory evidence | Imports official-source PDF/CSV artifacts as drafts, versions source snapshots, requires independent review and publication, matches product **and** batch | The supplied May 2025 State NSQ PDF has 128 drafts, **0 reviewed, 0 approved, 0 published**; incomplete source coverage cannot support a no-alert conclusion |
+| Adaptive recovery | Requests a useful next observation, such as a strength, manufacturer or batch panel, and saves owner-scoped linked continuations | Additional photos cannot resolve unavailable authoritative sources or prove physical authenticity |
+| Investigations | Owner-scoped paginated history, evidence and lineage inspection, historical replay limits, current-source reassessment and hypothetical comparisons | Raw photographs and unavailable historical providers cannot be replayed |
+| Portable reports | Canonical SHA-256 digests and optional Ed25519 signatures, with configured signer trust checks | A valid signature protects report integrity, not truth or medicine safety |
+| Offline bundles | Reviewed published records only, explicit coverage/freshness, signed server bundles and browser-side validation and installation | Browser installation is **not** offline regulatory verification; device time is not trusted time |
 
-## Quick start
+The professional React workspace includes barcode and photo acquisition, candidate comparison, evidence detail, guided continuation, batch processing, investigation tools, regulatory review for authorized roles and source availability. Backend authorization is authoritative; hiding a control in the UI is not access control.
+
+## Local development
 
 ```bash
-# Containers (API + web + Redis)
 cp backend/.env.example backend/.env
-docker compose up --build            # web: http://localhost:8080, API docs: /api/docs
-
-# Or locally
-make setup && make test
-cd backend && ./venv/bin/uvicorn main:app --reload      # http://127.0.0.1:8000/api/docs
-cd frontend && npm run dev                               # http://localhost:5173
+docker compose up --build
+# Or use the existing local Python environment:
+cd backend && ./venv/bin/uvicorn main:app --reload
+cd frontend && npm run dev
 ```
 
-With no `SUPABASE_URL`, the API uses a local SQLite store and generates ephemeral secrets (dev only).
-Staging/prod refuse to start without strong secrets: see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+The API is documented at `http://127.0.0.1:8000/api/docs` when running locally. With no Supabase configuration, development uses SQLite. Staging and production require explicit secrets and the external database acceptance gates in [deployment guidance](docs/DEPLOYMENT.md). Do not apply migrations to a shared database for local testing.
 
-## Architecture
+## Reproducible checks
 
-FastAPI backend (Python 3.12) · React 19 + Vite PWA · Supabase/PostgreSQL (PostGIS) · optional Redis.
-Diagrams and data flows: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+```bash
+cd backend
+./venv/bin/python scripts/run_sandbox_pytest.py -o addopts='' -q -p no:cacheprovider \
+  --ignore=tests/test_postgres_migration.py --ignore=tests/test_phase8_migration.py \
+  --ignore=tests/test_phase9_migration.py --ignore=tests/test_zz_schema_contract.py tests
+cd ../frontend
+npm test && npm run lint && npm run build
+```
 
-## Quality (measured on the `upgrade/enterprise` branch)
+The Python wrapper changes asyncio behavior **only in the test process** for environments that deny socketpair. The excluded PostgreSQL fixtures require disposable database sockets; they are open release checks. Run [browser acceptance](docs/v2/BROWSER_ACCEPTANCE.md) on an authorized host with Playwright and Chrome. Component tests and builds do not establish browser OCR, offline service-worker behavior or mobile visual acceptance.
 
-Backend: 122 tests; Ruff clean on all rewritten modules (legacy debt ratcheted); Bandit 0 medium+;
-pip-audit 0 known vulnerabilities. Frontend: Vitest, ESLint 0 errors, `npm audit` (production) 0.
-Exact figures and what was *not* measured: [docs/FINAL_REPORT.md](docs/FINAL_REPORT.md).
+Final local check on 2026-12-08: **266 backend tests passed at 55% line coverage** with the two socket-dependent PostgreSQL fixture modules excluded; **46 frontend tests passed**, lint had zero warnings, and production and service-worker builds passed. Standalone PostgreSQL Phase 10 migration application and reapplication passed. See [the engineering log](docs/v2/ENGINEERING_LOG.md) for exact scope and the failed schema-fixture diagnostic.
 
-## Documentation
+## Engineering evidence and limitations
 
-[Data sources & free keys](docs/DATA_SOURCES.md) · [Audit](docs/AUDIT.md) · [Final report](docs/FINAL_REPORT.md) · [Feature proposals](docs/FEATURE_PROPOSALS.md) ·
-[Safety](docs/SAFETY.md) · [Architecture](docs/ARCHITECTURE.md) · [Deployment](docs/DEPLOYMENT.md) ·
-[Runbook](docs/RUNBOOK.md) · [Privacy & compliance](docs/PRIVACY.md) · [API changes](docs/API_CHANGES.md) ·
-[ADRs](docs/adr/) · [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+Frozen **synthetic** identity benchmark: B0 basic lookup 0.389 exact accuracy; B1 original offline fuzzy tier 0.444; P1 pharmaceutical-aware resolver 0.889, with correct-resolution coverage 0.611 and no observed false automatic merges in 18 cases. The B1 tier is not the full original network-dependent system. The seven-case **synthetic** system-Tesseract extraction comparison was E0 0.771, E1 preprocessing 0.857 and E2 global quality gating 0.714 exact field accuracy; the gating regression led to preserving uncertain fields. The later 12-case rendered-text challenge found blanket preprocessing increased incorrect accepted fields. A scripted 13-scenario adaptive-acquisition comparison resolved 0.385 with a fixed checklist versus 0.538 with the candidate-aware policy. These are engineering measurements, **not real-world pharmaceutical accuracy or measured user effort**. See the raw outputs and limitations in [the engineering log](docs/v2/ENGINEERING_LOG.md).
 
-## Licence
+The supplied State NSQ May 2025 PDF was ingested byte-for-byte with SHA-256 `86f85691de1bcac94c6f2d88e570782f32419314f9ee80c0ff812ca353cc0a7d`. Its official-server byte equality was not established; none of its 128 draft entries has independent approval. There are no current reviewed nationwide regulatory coverage claims. See [data acquisition and review](docs/v2/DATA_ACQUISITION.md) and [replay and bundle contracts](docs/v2/REPLAY_AND_BUNDLES.md).
 
-MIT (see `LICENSE`). Third-party data (openFDA, CDSCO publications, DrugBank) carries its own terms.
+To reproduce the principal frozen engineering evaluations without overwriting checked-in results, run from `backend/`:
+
+```bash
+./venv/bin/python -m eval.identity_comparative > /tmp/pt-identity-comparative.json
+./venv/bin/python -m eval.identity_challenge_v2 > /tmp/pt-identity-challenge-v2.json
+./venv/bin/python -m eval.recovery_challenge_v2 > /tmp/pt-recovery-challenge-v2.json
+./venv/bin/python -m eval.milestone4_engineering > /tmp/pt-replay-integrity-bundle.json
+./venv/bin/python -m eval.milestone4_stage_engineering > /tmp/pt-stage-replay.json
+```
+
+The OCR worker challenge requires the additional fixture and scoring commands in [data acquisition](docs/v2/DATA_ACQUISITION.md). Actual browser OCR acceptance uses the separate [browser runner](docs/v2/BROWSER_ACCEPTANCE.md).
+
+**Release gates:** actual browser OCR and interactive acceptance; full PostgreSQL/PostgREST authorization, concurrency and migration validation; current independently reviewed regulatory records and policy text; representative reviewed reference and genuine-image evaluation; external clinical and regulatory review. This checkout is a locally validated development candidate, not a production or clinical service.
+
+### Final acceptance checklist
+
+- [x] Local source implementation, owner-scoped history pagination, authorized revision discovery and browser bundle validation logic.
+- [x] Local backend and frontend regression suites, lint, build, standalone Phase 10 SQL and static security checks.
+- [ ] Actual browser OCR, installation, service-worker update, logout cleanup, mobile and keyboard workflow acceptance on an authorized host.
+- [ ] Full disposable PostgreSQL/PostgREST schema, RLS, service-role, concurrency and authorization acceptance.
+- [ ] Current genuine regulator artifacts, independently reviewed records and authoritative reviewed policy text.
+- [ ] Representative independently reviewed reference and genuine-image evaluation, user study as appropriate, and external clinical/regulatory review.
+
+MIT licensed application code. Third-party data and source documents retain their own terms; review provenance and redistribution permissions before use.

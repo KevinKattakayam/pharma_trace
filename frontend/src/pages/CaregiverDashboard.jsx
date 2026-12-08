@@ -178,11 +178,9 @@ export default function CaregiverDashboard() {
                     <div className="batch-list">
                       {person.medications.map((med, mi) => (
                         <div key={mi} className="batch-item">
-                          <span className={`batch-item__status batch-item__status--${med.status === 'verified' ? 'pass' : 'fail'}`} />
+                          <span className="batch-item__status batch-item__status--inconclusive" />
                           <span className="batch-item__name">{med.name}</span>
-                          <span className="batch-item__confidence" style={{
-                            color: med.confidence >= 80 ? 'var(--safe)' : med.confidence >= 50 ? 'var(--warn)' : 'var(--danger)'
-                          }}>{med.confidence}%</span>
+                          <span className="batch-item__confidence">{med.status === 'verified' ? 'Recorded match · pack unconfirmed' : 'Review evidence'}</span>
                         </div>
                       ))}
                     </div>

@@ -1,8 +1,7 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { useScanner } from '../hooks/useScanner';
-import Tesseract from 'tesseract.js';
-import { checkOfflineCache, requestPersistentStorage, saveOfflineScan } from '../utils/cache';
-import { preprocessForOCR } from '../utils/imageProcess';
+import { checkOfflineCache, requestPersistentStorage } from '../utils/cache';
+import { createLocalOcrWorker } from '../utils/ocrWorker';
 
 export default function Scanner({ onBarcodeScan, onImageCapture, onManualEntry, onCachedResult, requireExpiry = false }) {
   const { videoRef, isScanning, error, startCamera, stopCamera, captureFrame } = useScanner();
@@ -11,6 +10,7 @@ export default function Scanner({ onBarcodeScan, onImageCapture, onManualEntry, 
   const [isProcessingAI, setIsProcessingAI] = useState(false);
   const [persistenceFailed, setPersistenceFailed] = useState(false);
   const [isAwaitingExpiry, setIsAwaitingExpiry] = useState(false);
+  const [allowExternalVision, setAllowExternalVision] = useState(false);
   const cameraRequested = useRef(false);
   const ocrWorkerRef = useRef(null);
 
@@ -47,19 +47,15 @@ export default function Scanner({ onBarcodeScan, onImageCapture, onManualEntry, 
        ageStr = days > 0 ? `${days} days ago` : `${Math.floor(hours)} hours ago`;
     }
     
-    let verdictStr = 'safe';
-    let confidenceVal = 100;
-    let labelText = `Matched ${cached.name} directly from local offline database. Cached ${ageStr} — reconnect to verify.`;
+    const verdictStr = 'unknown';
+    const confidenceVal = 0; // legacy field only; no offline authenticity probability
+    let labelText = `Local cached reference for ${cached.name}, saved ${ageStr}. Identity and source freshness need confirmation.`;
     
     if (cached.identification_uncertain) {
-       verdictStr = 'suspicious';
-       confidenceVal = 0;
        warningSeverity = 'warning';
-       labelText = `CRITICAL: Fuzzy match on drug name (${cached.name}) but dosage/strength cannot be confirmed exactly. Do not administer.`;
+       labelText = `Medicine identity is uncertain. Confirm the printed strength and dosage form with a pharmacist.`;
     } else if (cached.fuzzy_matched) {
-       verdictStr = 'suspicious';
-       confidenceVal = Math.round(cached.similarity * 100);
-       labelText = `Closest match found: ${cached.name} (${confidenceVal}% similar). Cached ${ageStr} — reconnect to verify.`;
+       labelText = `Possible cached name: ${cached.name}. Confirm the exact product and strength before relying on this record.`;
     }
 
     const payload = {
@@ -67,6 +63,10 @@ export default function Scanner({ onBarcodeScan, onImageCapture, onManualEntry, 
       source: 'offline_cache',
       verdict: verdictStr,
       confidence: confidenceVal,
+      assessment: { identity: cached.fuzzy_matched || cached.identification_uncertain ? 'ambiguous' : 'unresolved',
+        record_existence: 'unavailable', packaging_consistency: 'insufficient_evidence',
+        regulatory_alert: 'unavailable', serialized_identifier: 'not_checked',
+        physical_authenticity: 'not_established', chemical_quality: 'not_assessed', requires_human_review: true },
       brand_name: cached.name,
       generic_name: cached.generic_name,
       product_type: 'Offline Cache',
@@ -80,18 +80,6 @@ export default function Scanner({ onBarcodeScan, onImageCapture, onManualEntry, 
       cached_at: cached.cached_at,
       warning_severity: warningSeverity
     };
-
-    // Save offline scan for background sync audit trail
-    try {
-      await saveOfflineScan({
-        verification_id: payload.verification_id,
-        drug_name: cached.name,
-        confidence: confidenceVal,
-        fuzzy_matched: cached.fuzzy_matched
-      });
-    } catch (err) {
-      console.warn("Failed to write to scan_history outbox", err);
-    }
 
     return payload;
   };
@@ -115,7 +103,7 @@ export default function Scanner({ onBarcodeScan, onImageCapture, onManualEntry, 
                 const cached = await checkOfflineCache(barcode);
                 if (cached && onCachedResult) {
                   const formatted = await formatCachedResult(cached);
-                  onCachedResult(formatted);
+                  onCachedResult(formatted, barcode);
                 } else if (onBarcodeScan) {
                   onBarcodeScan(barcode, frameToPass);
                 } else if (onManualEntry) {
@@ -138,7 +126,7 @@ export default function Scanner({ onBarcodeScan, onImageCapture, onManualEntry, 
                  finishScan(frame);
               }
             }
-          } catch (e) {
+          } catch {
             // No barcode found in current frame, loop
             if (isDecoding && !isAwaitingExpiry) setTimeout(decodeLoop, 100);
           }
@@ -153,13 +141,11 @@ export default function Scanner({ onBarcodeScan, onImageCapture, onManualEntry, 
     };
   }, [mode, isScanning, onManualEntry, onCachedResult, stopCamera, videoRef, requireExpiry, isAwaitingExpiry]);
 
-  /**
-   * Compress a canvas/blob to WebP at ~40KB for efficient cloud vision streaming.
-   * Returns base64 string without the data URI prefix.
-   */
+  /** Downsample for bounded upload; release temporary object URLs after use. */
   const compressToWebP = useCallback(async (source) => {
     return new Promise((resolve) => {
       const img = new Image();
+      const objectUrl = source instanceof Blob ? URL.createObjectURL(source) : null;
       img.onload = () => {
         const canvas = document.createElement('canvas');
         // Scale down to max 800px on longest side for bandwidth efficiency
@@ -176,19 +162,22 @@ export default function Scanner({ onBarcodeScan, onImageCapture, onManualEntry, 
         ctx.drawImage(img, 0, 0, w, h);
         // WebP at quality 0.6 typically yields ~30-50KB for medicine packaging
         const webpDataUrl = canvas.toDataURL('image/webp', 0.6);
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
         resolve(webpDataUrl.replace(/^data:image\/webp;base64,/, ''));
       };
-      img.onerror = () => resolve(null);
+      img.onerror = () => {
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+        resolve(null);
+      };
       if (typeof source === 'string') {
         img.src = source;
       } else if (source instanceof Blob) {
-        img.src = URL.createObjectURL(source);
+        img.src = objectUrl;
       }
     });
   }, []);
 
-  const handleCapture = useCallback(async () => {
-    const captured = await captureFrame();
+  const processImage = useCallback(async (captured) => {
     if (!captured) return;
 
     // Hard file size cap of 5MB before upload
@@ -205,35 +194,29 @@ export default function Scanner({ onBarcodeScan, onImageCapture, onManualEntry, 
       let extractedText = '';
       const isOnline = navigator.onLine;
 
-      if (!isOnline) {
-        // OFFLINE PATH: Use Tesseract.js WASM OCR as fallback
-        // Only loads the 50-100MB WASM engine when truly disconnected
-        try {
-          if (!ocrWorkerRef.current) {
-            ocrWorkerRef.current = await Tesseract.createWorker('eng');
+      // The same bundled, on-device OCR worker runs online and offline. Its
+      // engine confidence is diagnostic only and never an authenticity score.
+      try {
+        if (!ocrWorkerRef.current) ocrWorkerRef.current = await createLocalOcrWorker();
+        const { data: { text, confidence } } = await ocrWorkerRef.current.recognize(ocrInput);
+        extractedText = text.trim();
+        if (!isOnline && confidence >= 70) {
+          const cached = await checkOfflineCache(extractedText);
+          if (cached && onCachedResult) {
+            const formatted = await formatCachedResult(cached);
+            onCachedResult(formatted);
+            return;
           }
-          const { data: { text, confidence } } = await ocrWorkerRef.current.recognize(ocrInput);
-          if (confidence >= 70) {
-            extractedText = text.trim();
-            
-            const cached = await checkOfflineCache(extractedText);
-            if (cached && onCachedResult) {
-              setIsProcessingAI(false);
-              const formatted = await formatCachedResult(cached);
-              onCachedResult(formatted);
-              return;
-            }
-          }
-        } catch (err) {
-          console.error("Tesseract offline OCR failed:", err);
-        } finally {
-          setIsProcessingAI(false);
         }
-      } else {
-        // ONLINE PATH: Compress to WebP (~40KB) and stream to cloud vision
-        // Cloud models handle metallic foil glare, curved bottles, and Indian scripts
-        // with ~99% accuracy vs ~70% for on-device WASM Tesseract
-        setIsProcessingAI(true);
+      } catch (err) {
+        console.error("Local OCR unavailable:", err);
+      } finally {
+        if (ocrWorkerRef.current) {
+          try { await ocrWorkerRef.current.terminate(); }
+          catch (error) { console.warn('OCR worker cleanup failed', error); }
+          ocrWorkerRef.current = null;
+        }
+        setIsProcessingAI(false);
       }
 
       // Compress image to WebP for efficient network transfer
@@ -263,10 +246,26 @@ export default function Scanner({ onBarcodeScan, onImageCapture, onManualEntry, 
       onImageCapture({ 
         image: b64, 
         extracted_text: extractedText || undefined,
+        allow_external_vision: allowExternalVision,
         compression: isOnline ? 'webp' : 'raw'
       }); 
     }
-  }, [captureFrame, onImageCapture, stopCamera, onCachedResult, compressToWebP]);
+  }, [onImageCapture, stopCamera, onCachedResult, compressToWebP, allowExternalVision]);
+
+  const handleCapture = useCallback(async () => {
+    await processImage(await captureFrame());
+  }, [captureFrame, processImage]);
+
+  const handleImageFile = useCallback(async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    event.target.value = '';
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      alert('Use a JPEG, PNG or WebP image.');
+      return;
+    }
+    await processImage({ blob: file });
+  }, [processImage]);
 
   const handleManualSubmit = useCallback(async (e) => {
     e.preventDefault();
@@ -278,7 +277,7 @@ export default function Scanner({ onBarcodeScan, onImageCapture, onManualEntry, 
       const cached = await checkOfflineCache(query);
       if (cached && onCachedResult) {
         const formatted = await formatCachedResult(cached);
-        onCachedResult(formatted);
+        onCachedResult(formatted, query);
       } else if (onManualEntry) {
         onManualEntry(query); 
       }
@@ -440,6 +439,16 @@ export default function Scanner({ onBarcodeScan, onImageCapture, onManualEntry, 
               AI Photo
             </button>
           </div>
+
+          <label className="label-text" htmlFor="package-photo-upload">Or choose a package photo</label>
+          <input id="package-photo-upload" type="file" accept="image/jpeg,image/png,image/webp" onChange={handleImageFile} />
+          <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '1.5rem' }}>
+            Text extraction runs on this device. Your photo is submitted for verification; external vision analysis is off by default.
+          </p>
+          <label style={{ display: 'flex', gap: '0.5rem', alignItems: 'flex-start', marginBottom: '1.5rem', fontSize: '12px' }}>
+            <input type="checkbox" checked={allowExternalVision} onChange={event => setAllowExternalVision(event.target.checked)} />
+            Allow this photo to be sent to the configured external vision provider for additional analysis. This cannot establish physical authenticity.
+          </label>
 
           <div style={{ padding: '0.75rem 1rem', background: 'var(--bg-secondary)', borderRadius: '10px', fontSize: '12px', color: 'var(--text-muted)' }}>
             <strong style={{ color: 'var(--text-main)' }}>Demo:</strong> Try entering <span style={{ fontFamily: 'monospace', color: 'var(--primary)', fontWeight: 600 }}>Paracetamol</span>, <span style={{ fontFamily: 'monospace', color: 'var(--primary)', fontWeight: 600 }}>Amoxicillin</span>, or NDC <span style={{ fontFamily: 'monospace', color: 'var(--primary)', fontWeight: 600 }}>59726-065-30</span>

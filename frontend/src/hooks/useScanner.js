@@ -23,7 +23,7 @@ export function useScanner() {
         await videoRef.current.play();
       }
       setIsScanning(true);
-    } catch (err) {
+    } catch {
       setError('Camera access denied. Please allow camera permissions.');
       setIsScanning(false);
     }

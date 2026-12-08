@@ -11,8 +11,8 @@ export const REASON_TEXT = {
 };
 
 export const VERDICT_COPY = {
-  authentic: { label: 'Confirmed by manufacturer', tone: 'ok', advice: 'The manufacturer’s serial check confirmed this pack.' },
-  counterfeit: { label: 'Rejected by manufacturer', tone: 'danger', advice: 'Do not use. Keep the pack and report it to a pharmacist or CDSCO.' },
+  authentic: { label: 'Identifier verified by issuer', tone: 'neutral', advice: 'The serialized identifier was verified. Physical authenticity is not established.' },
+  counterfeit: { label: 'Identifier rejected by issuer', tone: 'danger', advice: 'Do not use. Keep the pack and report it to a pharmacist or CDSCO.' },
   suspicious: { label: 'Problems found', tone: 'warn', advice: 'Do not use until a pharmacist has checked it.' },
   unknown: { label: 'Not verified', tone: 'neutral', advice: 'A record was found, but that does not prove this pack is genuine. Check with a pharmacist if unsure.' },
 };
@@ -28,4 +28,11 @@ export function recallText(status) {
     none_found: 'No recall found in the sources checked',
     inconclusive: 'Recall status unknown: a source was unavailable',
   }[status] || 'Recall status unknown';
+}
+
+export function batchEvidenceStatus(result) {
+  if (result.recall_status === 'active' || result.assessment?.regulatory_alert === 'matched') return 'recalled';
+  if (result.assessment?.serialized_identifier === 'rejected') return 'review';
+  if (result.assessment?.serialized_identifier === 'verified_issued') return 'identifier_verified';
+  return 'inconclusive';
 }

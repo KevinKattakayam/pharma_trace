@@ -32,7 +32,6 @@ export default function PrescriptionSummary() {
   const [extractedMedicines, setExtractedMedicines] = useState([]);
   const [age, setAge] = useState('');
   const [conditions, setConditions] = useState('');
-  const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const { isListening, supported, startListening, stopListening } = useVoice();
 
@@ -78,7 +77,7 @@ export default function PrescriptionSummary() {
 
   const handleSummarize = async () => {
     if (!medicinesText.trim()) return;
-    setLoading(true); setStep(3);
+    setStep(3);
     try {
       const res = await api.summarizePrescription({
         medicines: medicinesText.split(',').map(m => m.trim()).filter(Boolean),
@@ -94,7 +93,6 @@ export default function PrescriptionSummary() {
         timestamp: Date.now() 
       }));
     } catch { alert('Failed to summarize.'); setStep(2); }
-    finally { setLoading(false); }
   };
 
   const shareOnWhatsApp = () => {
@@ -121,7 +119,7 @@ export default function PrescriptionSummary() {
         }
       };
       reader.readAsDataURL(file);
-    } catch (err) {
+    } catch {
       setMedicinesText('');
       alert('Failed to process photo.');
     }
@@ -158,10 +156,10 @@ export default function PrescriptionSummary() {
               <div className="anim" style={{ marginBottom: '1.5rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                 <div style={{ fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', color: 'var(--text-3)' }}>Extracted Medicines</div>
                 {extractedMedicines.map((med, i) => (
-                  <div key={i} style={{ padding: '0.75rem', borderRadius: '8px', border: `1px solid ${med.is_verified ? 'var(--safe)' : 'var(--danger)'}`, background: med.is_verified ? 'rgba(16,185,129,0.05)' : 'rgba(239,68,68,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <div key={i} style={{ padding: '0.75rem', borderRadius: '8px', border: '1px solid var(--border-1)', background: 'var(--bg-tertiary)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
                        <strong style={{ color: 'var(--text-1)' }}>{med.original_name}</strong>
-                       {med.is_verified ? <span style={{ color: 'var(--safe)', fontSize: '0.8rem' }}>✓ Verified ({med.resolved_name})</span> : <span style={{ color: 'var(--danger)', fontSize: '0.8rem', fontWeight: 600 }}>Unrecognized — please verify</span>}
+                       {med.is_verified ? <span style={{ color: 'var(--text-2)', fontSize: '0.8rem' }}>Reference name: {med.resolved_name} (pack unconfirmed)</span> : <span style={{ color: 'var(--text-2)', fontSize: '0.8rem', fontWeight: 600 }}>Name unresolved — review required</span>}
                     </div>
                   </div>
                 ))}

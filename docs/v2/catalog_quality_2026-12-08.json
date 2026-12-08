@@ -1,0 +1,36 @@
+{
+  "catalog": "/home/kevin/pharma_trace/backend/data/cdsco_registry.db",
+  "bundle_sha256": "e6dceb139858ffc0d3e0666e75e69997a86c165dca51400ecf5813e5c728a339",
+  "source_revision": null,
+  "jurisdiction": "IN (bundled candidate data; market-registration authority unverified)",
+  "review_status": "unreviewed",
+  "freshness": "unknown",
+  "metadata_last_updated": "2026-07-06 11:39:48",
+  "approval_rows": 2255,
+  "brand_mapping_rows": 87,
+  "approval_fields_present": {
+    "local_identifier": 2255,
+    "generic_name": 2255,
+    "manufacturer": 0,
+    "approval_date_text": 1448,
+    "strength": 0,
+    "dosage_form": 0,
+    "release_form": 0
+  },
+  "brand_fields_present": {
+    "brand_name": 87,
+    "generic_name": 87,
+    "manufacturer": 87,
+    "strength": 0,
+    "dosage_form": 0,
+    "release_form": 0
+  },
+  "duplicate_local_identifiers": 0,
+  "repeated_generic_name_groups": 1125,
+  "repeated_name_multiple_manufacturers": 0,
+  "limitations": [
+    "Bundle hash is a local file version, not an official source revision.",
+    "Repeated generic names may represent legitimate approvals; counts are review leads.",
+    "No strength or dosage-form columns exist in this bundled catalog."
+  ]
+}

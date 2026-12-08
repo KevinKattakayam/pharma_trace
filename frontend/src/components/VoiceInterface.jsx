@@ -54,7 +54,7 @@ export default function VoiceInterface() {
           const transRes = await fetch(`/api/v1/translate?text=${encodeURIComponent(reply)}&target=${data.detected_language}&source=en`, { method: 'POST' });
           const transData = await transRes.json();
           reply = transData.translated || reply;
-        } catch(e) { /* ignore translation error */ }
+        } catch { /* ignore translation error */ }
       }
       
       if (reply) {

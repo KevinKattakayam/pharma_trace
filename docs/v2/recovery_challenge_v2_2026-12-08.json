@@ -1,0 +1,477 @@
+{
+  "version": "synthetic-acquisition-v2-2026-12-08",
+  "dataset": "synthetic scenario simulation",
+  "frozen_cases": 13,
+  "development_cases": [
+    "dev_two_strengths",
+    "dev_external_only"
+  ],
+  "real_user_sessions": 0,
+  "cost_model": "one image action = one cost unit; external wait = zero; maximum three actions",
+  "policies": {
+    "A0_fixed": {
+      "summary": {
+        "cases": 13,
+        "correct_resolution_coverage": 0.385,
+        "false_automatic_merges": 0,
+        "abstention_rate": 0.615,
+        "mean_actions": 2.308,
+        "median_actions": 3,
+        "redundant_requests": 22,
+        "unnecessary_recaptures": 0,
+        "external_blockers_identified": 0,
+        "total_cost_units": 30,
+        "mean_runtime_ms": 0.017
+      },
+      "rows": [
+        {
+          "id": "strength_three_way",
+          "resolved": true,
+          "actions": [
+            "capture_batch_expiry_region",
+            "capture_manufacturer_panel",
+            "capture_strength_panel"
+          ],
+          "redundant": 2,
+          "external_found": false,
+          "stop_reason": null,
+          "runtime_ms": 0.062
+        },
+        {
+          "id": "manufacturer_three_way",
+          "resolved": true,
+          "actions": [
+            "capture_batch_expiry_region",
+            "capture_manufacturer_panel"
+          ],
+          "redundant": 1,
+          "external_found": false,
+          "stop_reason": null,
+          "runtime_ms": 0.019
+        },
+        {
+          "id": "release_immediate_extended",
+          "resolved": false,
+          "actions": [
+            "capture_batch_expiry_region",
+            "capture_manufacturer_panel",
+            "capture_strength_panel"
+          ],
+          "redundant": 3,
+          "external_found": false,
+          "stop_reason": null,
+          "runtime_ms": 0.013
+        },
+        {
+          "id": "combination_ingredient",
+          "resolved": false,
+          "actions": [
+            "capture_batch_expiry_region",
+            "capture_manufacturer_panel",
+            "capture_strength_panel"
+          ],
+          "redundant": 3,
+          "external_found": false,
+          "stop_reason": null,
+          "runtime_ms": 0.011
+        },
+        {
+          "id": "strength_and_manufacturer",
+          "resolved": true,
+          "actions": [
+            "capture_batch_expiry_region",
+            "capture_manufacturer_panel",
+            "capture_strength_panel"
+          ],
+          "redundant": 1,
+          "external_found": false,
+          "stop_reason": null,
+          "runtime_ms": 0.013
+        },
+        {
+          "id": "incomplete_reference",
+          "resolved": false,
+          "actions": [
+            "capture_batch_expiry_region",
+            "capture_manufacturer_panel",
+            "capture_strength_panel"
+          ],
+          "redundant": 2,
+          "external_found": false,
+          "stop_reason": null,
+          "runtime_ms": 0.015
+        },
+        {
+          "id": "locally_readable_degraded",
+          "resolved": true,
+          "actions": [
+            "capture_batch_expiry_region",
+            "capture_manufacturer_panel",
+            "capture_strength_panel"
+          ],
+          "redundant": 2,
+          "external_found": false,
+          "stop_reason": null,
+          "runtime_ms": 0.022
+        },
+        {
+          "id": "new_possible_batch_conflict",
+          "resolved": true,
+          "actions": [
+            "capture_batch_expiry_region"
+          ],
+          "redundant": 0,
+          "external_found": false,
+          "stop_reason": null,
+          "runtime_ms": 0.015
+        },
+        {
+          "id": "external_coverage_only",
+          "resolved": false,
+          "actions": [
+            "capture_batch_expiry_region",
+            "capture_manufacturer_panel",
+            "capture_strength_panel"
+          ],
+          "redundant": 3,
+          "external_found": false,
+          "stop_reason": null,
+          "runtime_ms": 0.009
+        },
+        {
+          "id": "repeated_unsuccessful_strength",
+          "resolved": false,
+          "actions": [
+            "capture_batch_expiry_region",
+            "capture_manufacturer_panel",
+            "capture_strength_panel"
+          ],
+          "redundant": 2,
+          "external_found": false,
+          "stop_reason": null,
+          "runtime_ms": 0.01
+        },
+        {
+          "id": "reference_fields_absent",
+          "resolved": false,
+          "actions": [
+            "capture_batch_expiry_region",
+            "capture_manufacturer_panel",
+            "capture_strength_panel"
+          ],
+          "redundant": 3,
+          "external_found": false,
+          "stop_reason": null,
+          "runtime_ms": 0.009
+        },
+        {
+          "id": "user_cancelled",
+          "resolved": false,
+          "actions": [],
+          "redundant": 0,
+          "external_found": false,
+          "stop_reason": "user_cancelled",
+          "runtime_ms": 0.009
+        },
+        {
+          "id": "budget_exhausted",
+          "resolved": false,
+          "actions": [],
+          "redundant": 0,
+          "external_found": false,
+          "stop_reason": null,
+          "runtime_ms": 0.009
+        }
+      ]
+    },
+    "A1_missing_fields": {
+      "summary": {
+        "cases": 13,
+        "correct_resolution_coverage": 0.0,
+        "false_automatic_merges": 0,
+        "abstention_rate": 1.0,
+        "mean_actions": 0,
+        "median_actions": 0,
+        "redundant_requests": 0,
+        "unnecessary_recaptures": 0,
+        "external_blockers_identified": 0,
+        "total_cost_units": 0,
+        "mean_runtime_ms": 0.024
+      },
+      "rows": [
+        {
+          "id": "strength_three_way",
+          "resolved": false,
+          "actions": [],
+          "redundant": 0,
+          "external_found": false,
+          "stop_reason": null,
+          "runtime_ms": 0.066
+        },
+        {
+          "id": "manufacturer_three_way",
+          "resolved": false,
+          "actions": [],
+          "redundant": 0,
+          "external_found": false,
+          "stop_reason": null,
+          "runtime_ms": 0.029
+        },
+        {
+          "id": "release_immediate_extended",
+          "resolved": false,
+          "actions": [],
+          "redundant": 0,
+          "external_found": false,
+          "stop_reason": null,
+          "runtime_ms": 0.021
+        },
+        {
+          "id": "combination_ingredient",
+          "resolved": false,
+          "actions": [],
+          "redundant": 0,
+          "external_found": false,
+          "stop_reason": null,
+          "runtime_ms": 0.019
+        },
+        {
+          "id": "strength_and_manufacturer",
+          "resolved": false,
+          "actions": [],
+          "redundant": 0,
+          "external_found": false,
+          "stop_reason": null,
+          "runtime_ms": 0.018
+        },
+        {
+          "id": "incomplete_reference",
+          "resolved": false,
+          "actions": [],
+          "redundant": 0,
+          "external_found": false,
+          "stop_reason": null,
+          "runtime_ms": 0.023
+        },
+        {
+          "id": "locally_readable_degraded",
+          "resolved": false,
+          "actions": [],
+          "redundant": 0,
+          "external_found": false,
+          "stop_reason": null,
+          "runtime_ms": 0.024
+        },
+        {
+          "id": "new_possible_batch_conflict",
+          "resolved": false,
+          "actions": [],
+          "redundant": 0,
+          "external_found": false,
+          "stop_reason": null,
+          "runtime_ms": 0.039
+        },
+        {
+          "id": "external_coverage_only",
+          "resolved": false,
+          "actions": [],
+          "redundant": 0,
+          "external_found": false,
+          "stop_reason": null,
+          "runtime_ms": 0.018
+        },
+        {
+          "id": "repeated_unsuccessful_strength",
+          "resolved": false,
+          "actions": [],
+          "redundant": 0,
+          "external_found": false,
+          "stop_reason": null,
+          "runtime_ms": 0.017
+        },
+        {
+          "id": "reference_fields_absent",
+          "resolved": false,
+          "actions": [],
+          "redundant": 0,
+          "external_found": false,
+          "stop_reason": null,
+          "runtime_ms": 0.016
+        },
+        {
+          "id": "user_cancelled",
+          "resolved": false,
+          "actions": [],
+          "redundant": 0,
+          "external_found": false,
+          "stop_reason": "user_cancelled",
+          "runtime_ms": 0.009
+        },
+        {
+          "id": "budget_exhausted",
+          "resolved": false,
+          "actions": [],
+          "redundant": 0,
+          "external_found": false,
+          "stop_reason": null,
+          "runtime_ms": 0.011
+        }
+      ]
+    },
+    "A2_adaptive": {
+      "summary": {
+        "cases": 13,
+        "correct_resolution_coverage": 0.538,
+        "false_automatic_merges": 0,
+        "abstention_rate": 0.462,
+        "mean_actions": 0.923,
+        "median_actions": 1,
+        "redundant_requests": 2,
+        "unnecessary_recaptures": 2,
+        "external_blockers_identified": 1,
+        "total_cost_units": 12,
+        "mean_runtime_ms": 0.071
+      },
+      "rows": [
+        {
+          "id": "strength_three_way",
+          "resolved": true,
+          "actions": [
+            "capture_strength_panel"
+          ],
+          "redundant": 0,
+          "external_found": false,
+          "stop_reason": null,
+          "runtime_ms": 0.138
+        },
+        {
+          "id": "manufacturer_three_way",
+          "resolved": true,
+          "actions": [
+            "capture_manufacturer_panel"
+          ],
+          "redundant": 0,
+          "external_found": false,
+          "stop_reason": null,
+          "runtime_ms": 0.071
+        },
+        {
+          "id": "release_immediate_extended",
+          "resolved": true,
+          "actions": [
+            "capture_formulation_panel"
+          ],
+          "redundant": 0,
+          "external_found": false,
+          "stop_reason": null,
+          "runtime_ms": 0.06
+        },
+        {
+          "id": "combination_ingredient",
+          "resolved": true,
+          "actions": [
+            "capture_ingredient_panel"
+          ],
+          "redundant": 0,
+          "external_found": false,
+          "stop_reason": null,
+          "runtime_ms": 0.053
+        },
+        {
+          "id": "strength_and_manufacturer",
+          "resolved": true,
+          "actions": [
+            "capture_manufacturer_panel",
+            "capture_strength_panel"
+          ],
+          "redundant": 0,
+          "external_found": false,
+          "stop_reason": null,
+          "runtime_ms": 0.115
+        },
+        {
+          "id": "incomplete_reference",
+          "resolved": false,
+          "actions": [
+            "capture_strength_panel",
+            "capture_strength_panel"
+          ],
+          "redundant": 1,
+          "external_found": false,
+          "stop_reason": "repeated_acquisition_unhelpful",
+          "runtime_ms": 0.125
+        },
+        {
+          "id": "locally_readable_degraded",
+          "resolved": true,
+          "actions": [
+            "capture_strength_panel"
+          ],
+          "redundant": 0,
+          "external_found": false,
+          "stop_reason": null,
+          "runtime_ms": 0.07
+        },
+        {
+          "id": "new_possible_batch_conflict",
+          "resolved": true,
+          "actions": [
+            "capture_batch_expiry_region"
+          ],
+          "redundant": 0,
+          "external_found": false,
+          "stop_reason": null,
+          "runtime_ms": 0.067
+        },
+        {
+          "id": "external_coverage_only",
+          "resolved": false,
+          "actions": [],
+          "redundant": 0,
+          "external_found": true,
+          "stop_reason": null,
+          "runtime_ms": 0.044
+        },
+        {
+          "id": "repeated_unsuccessful_strength",
+          "resolved": false,
+          "actions": [
+            "capture_strength_panel",
+            "capture_strength_panel"
+          ],
+          "redundant": 1,
+          "external_found": false,
+          "stop_reason": "repeated_acquisition_unhelpful",
+          "runtime_ms": 0.117
+        },
+        {
+          "id": "reference_fields_absent",
+          "resolved": false,
+          "actions": [],
+          "redundant": 0,
+          "external_found": false,
+          "stop_reason": "no_useful_user_action",
+          "runtime_ms": 0.039
+        },
+        {
+          "id": "user_cancelled",
+          "resolved": false,
+          "actions": [],
+          "redundant": 0,
+          "external_found": false,
+          "stop_reason": "user_cancelled",
+          "runtime_ms": 0.02
+        },
+        {
+          "id": "budget_exhausted",
+          "resolved": false,
+          "actions": [],
+          "redundant": 0,
+          "external_found": false,
+          "stop_reason": null,
+          "runtime_ms": 0.009
+        }
+      ]
+    }
+  }
+}

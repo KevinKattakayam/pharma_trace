@@ -60,9 +60,18 @@ class ApiClient {
   }
 
   async verifyImage(imageBase64, location = null) {
+    const captured = typeof imageBase64 === 'string' ? { image: imageBase64 } : imageBase64;
     return this.request('/verify/image', {
       method: 'POST',
-      body: JSON.stringify({ image: imageBase64, location })
+      body: JSON.stringify({ image: captured.image, extracted_text: captured.extracted_text,
+        allow_external_vision: captured.allow_external_vision === true, location })
+    });
+  }
+
+  async continueEvidence(reference, image, extractedText = '', actionId = null, operationId = crypto.randomUUID()) {
+    return this.request(`/verify/evidence/${encodeURIComponent(reference)}/continue`, {
+      method: 'POST',
+      body: JSON.stringify({ operation_id: operationId, image, extracted_text: extractedText, action_id: actionId })
     });
   }
 
@@ -72,6 +81,88 @@ class ApiClient {
 
   async getVerificationHistory() {
     return this.request('/verify/history');
+  }
+
+  // Owner-scoped investigation contracts. The backend derives ownership from the JWT.
+  investigationHistory(limit = 20, signal, cursor = null) {
+    const params = new URLSearchParams({ limit: String(Math.min(50, Math.max(1, limit))) });
+    if (cursor) params.set('cursor', cursor);
+    return this.request(`/investigation/history?${params}`, { signal });
+  }
+
+  investigationActor() {
+    return this.request('/investigation/actor');
+  }
+
+  evidenceRun(id, signal) {
+    return this.request(`/verify/evidence/${encodeURIComponent(id)}`, { signal });
+  }
+
+  evidenceLineage(id, signal) {
+    return this.request(`/investigation/runs/${encodeURIComponent(id)}/lineage`, { signal });
+  }
+
+  replayRun(id) {
+    return this.request(`/investigation/runs/${encodeURIComponent(id)}/replay`);
+  }
+
+  reassessRun(id, asOf, includeSources = false) {
+    const params = new URLSearchParams({ as_of: asOf });
+    if (includeSources) params.set('include_sources', 'true');
+    return this.request(`/investigation/runs/${encodeURIComponent(id)}/reassess?${params}`);
+  }
+
+  compareRuns(first, second) {
+    return this.request(`/investigation/runs/${encodeURIComponent(first)}/compare/${encodeURIComponent(second)}`);
+  }
+
+  counterfactualRun(id, edits, asOf) {
+    return this.request(`/investigation/runs/${encodeURIComponent(id)}/counterfactual`, {
+      method: 'POST', body: JSON.stringify({ edits, as_of: asOf })
+    });
+  }
+
+  exportEvidenceReport(id) {
+    return this.request(`/investigation/runs/${encodeURIComponent(id)}/report`);
+  }
+
+  verifyEvidenceReport(report) {
+    return this.request('/investigation/reports/verify', { method: 'POST', body: JSON.stringify(report) });
+  }
+
+  bundleManifest(signal) {
+    return this.request('/investigation/bundles/manifest', { signal });
+  }
+
+  activeBundle(signal) {
+    return this.request('/investigation/bundles/active', { signal });
+  }
+
+  regulatorySource(revision) {
+    return this.request(`/regulatory/admin/sources/${encodeURIComponent(revision)}`);
+  }
+
+  regulatorySources(limit = 20, offset = 0, sourceId = '') {
+    const params = new URLSearchParams({ limit: String(limit), offset: String(offset) });
+    if (sourceId.trim()) params.set('source_id', sourceId.trim());
+    return this.request(`/regulatory/admin/sources?${params}`);
+  }
+
+  regulatoryIngest(file, metadata) {
+    const params = new URLSearchParams(metadata);
+    return this.request(`/regulatory/admin/sources?${params}`, {
+      method: 'POST', headers: { 'Content-Type': file.type || 'application/octet-stream' }, body: file
+    });
+  }
+
+  regulatoryAction(revision, action) {
+    return this.request(`/regulatory/admin/sources/${encodeURIComponent(revision)}/${encodeURIComponent(action)}`, { method: 'POST' });
+  }
+
+  regulatoryCorrection(revision, rowNumber, replacement) {
+    return this.request(`/regulatory/admin/sources/${encodeURIComponent(revision)}/drafts/${rowNumber}`, {
+      method: 'PATCH', body: JSON.stringify({ replacement })
+    });
   }
 
   // ═══════════════════════════════════════════════

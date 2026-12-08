@@ -11,6 +11,7 @@ export default function SafetyIntelPanel({ data }) {
   const findings = data.pack_check?.findings || [];
   const lasa = data.lasa?.warnings || [];
   const cov = data.batch_alerts?.coverage;
+  const alertMatches = data.batch_alerts?.matches?.slice(0, 5) || [];
 
   return (
     <section className="card" aria-labelledby="safety-intel-title" style={{ borderLeft: `4px solid ${TONE[v.tone]}`, marginBottom: '1rem' }}>
@@ -23,7 +24,11 @@ export default function SafetyIntelPanel({ data }) {
         </ul>
       )}
 
-      {data.recall_status && <p style={{ margin: '0 0 0.5rem', color: 'var(--text-muted)' }}>{recallText(data.recall_status)}</p>}
+      {data.recall_status && <p style={{ margin: '0 0 0.5rem', color: 'var(--text-muted)' }}>
+        {data.recall_status === 'none_found' && data.assessment?.regulatory_alert !== 'not_found_in_current_snapshot'
+          ? 'No matching alert was returned by the consulted sources; complete and current coverage is not established.'
+          : recallText(data.recall_status)}
+      </p>}
 
       {findings.length > 0 && (
         <div style={{ marginTop: '0.75rem' }}>
@@ -41,10 +46,26 @@ export default function SafetyIntelPanel({ data }) {
       {cov && (
         <p style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginTop: '0.5rem' }}>
           {cov.status === 'available'
-            ? `Batch checked against regulator alerts from ${cov.earliest_month} to ${cov.latest_month}.`
+            ? `Loaded alert records span ${cov.earliest_month} to ${cov.latest_month}; source coverage and freshness are not established.`
             : 'Regulator batch alerts are not loaded, so the batch was not checked.'}
           {cov.is_sample_data && <strong style={{ color: TONE.warn }}> Demo data only, not real regulator alerts.</strong>}
         </p>
+      )}
+
+      {alertMatches.length > 0 && (
+        <details style={{ marginTop: '0.5rem' }}>
+          <summary>Regulatory batch evidence ({alertMatches.length})</summary>
+          <ul>{alertMatches.map((match, index) => {
+            const confirmed = data.batch_alerts?.status === 'match' && match.eligible === true;
+            return <li key={`${match.source_revision || 'unversioned'}-${index}`}>
+              <strong>{confirmed ? 'Confirmed product and batch alert' : 'Possible batch reference — review required'}</strong>
+              {' · '}{match.product_name} · {match.category} · {match.alert_month}
+              {match.publication_date && <> · published {match.publication_date}</>}
+              {match.source_revision && <> · revision {match.source_revision}</>}
+              {match.source_url && <> · source {match.source_url}</>}
+            </li>;
+          })}</ul>
+        </details>
       )}
 
       {lasa.length > 0 && (

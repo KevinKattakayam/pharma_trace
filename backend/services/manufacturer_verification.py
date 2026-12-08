@@ -34,7 +34,7 @@ async def verify_serialized_package(
         if response.status_code != 200:
             return {"available": False, "verified": None, "reason": f"Authorised verification service returned {response.status_code}."}
         data = response.json()
-        verified = data.get("verified")
+        verified = data.get("verified") if isinstance(data, dict) else None
         if not isinstance(verified, bool):
             return {"available": False, "verified": None, "reason": "Authorised verification response was incomplete."}
         return {

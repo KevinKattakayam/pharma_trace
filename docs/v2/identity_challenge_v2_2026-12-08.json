@@ -1,0 +1,3232 @@
+{
+  "version": "synthetic-challenge-v2-frozen-2026-12-08",
+  "dataset": "synthetic challenge only",
+  "reference_products": 14,
+  "development_cases": 4,
+  "frozen_evaluation_cases": 22,
+  "source_derived_cases": 0,
+  "independently_reviewed_real_cases": 0,
+  "b1_scope": "Original baseline offline CDSCO token_sort_ratio tier; network cascade unavailable",
+  "development": {
+    "B0": {
+      "cases": 4,
+      "exact_accuracy": 0.5,
+      "correct_resolution_coverage": 0.5,
+      "automatic_resolution_rate": 1.0,
+      "abstention_rate": 0.0,
+      "false_automatic_merges": 2,
+      "false_automatic_merge_rate": 0.5,
+      "precision_auto_resolved": 0.5,
+      "recall_expected_resolutions": 0.667,
+      "top5_candidate_recall": 1.0,
+      "mean_latency_ms": 0.0118,
+      "errors": [
+        {
+          "case": "dev_strength",
+          "category": "strength",
+          "expected": "D2",
+          "predicted": "D1",
+          "top5": [
+            "D1",
+            "D2"
+          ],
+          "correct": false
+        },
+        {
+          "case": "dev_missing",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": "D1",
+          "top5": [
+            "D1",
+            "D2"
+          ],
+          "correct": false
+        }
+      ],
+      "rows": [
+        {
+          "case": "dev_exact",
+          "category": "identifier",
+          "expected": "D1",
+          "predicted": "D1",
+          "top5": [
+            "D1"
+          ],
+          "correct": true
+        },
+        {
+          "case": "dev_strength",
+          "category": "strength",
+          "expected": "D2",
+          "predicted": "D1",
+          "top5": [
+            "D1",
+            "D2"
+          ],
+          "correct": false
+        },
+        {
+          "case": "dev_missing",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": "D1",
+          "top5": [
+            "D1",
+            "D2"
+          ],
+          "correct": false
+        },
+        {
+          "case": "dev_concentration",
+          "category": "concentration",
+          "expected": "E1",
+          "predicted": "E1",
+          "top5": [
+            "E1"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    "B1_offline_tier": {
+      "cases": 4,
+      "exact_accuracy": 0.5,
+      "correct_resolution_coverage": 0.5,
+      "automatic_resolution_rate": 1.0,
+      "abstention_rate": 0.0,
+      "false_automatic_merges": 2,
+      "false_automatic_merge_rate": 0.5,
+      "precision_auto_resolved": 0.5,
+      "recall_expected_resolutions": 0.667,
+      "top5_candidate_recall": 1.0,
+      "mean_latency_ms": 1.5305,
+      "errors": [
+        {
+          "case": "dev_strength",
+          "category": "strength",
+          "expected": "D2",
+          "predicted": "D1",
+          "top5": [
+            "D1",
+            "D2",
+            "N1",
+            "N2",
+            "N3"
+          ],
+          "correct": false
+        },
+        {
+          "case": "dev_missing",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": "D1",
+          "top5": [
+            "D1",
+            "D2",
+            "N1",
+            "N2",
+            "N3"
+          ],
+          "correct": false
+        }
+      ],
+      "rows": [
+        {
+          "case": "dev_exact",
+          "category": "identifier",
+          "expected": "D1",
+          "predicted": "D1",
+          "top5": [
+            "D1",
+            "D2",
+            "N1",
+            "N2",
+            "N3"
+          ],
+          "correct": true
+        },
+        {
+          "case": "dev_strength",
+          "category": "strength",
+          "expected": "D2",
+          "predicted": "D1",
+          "top5": [
+            "D1",
+            "D2",
+            "N1",
+            "N2",
+            "N3"
+          ],
+          "correct": false
+        },
+        {
+          "case": "dev_missing",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": "D1",
+          "top5": [
+            "D1",
+            "D2",
+            "N1",
+            "N2",
+            "N3"
+          ],
+          "correct": false
+        },
+        {
+          "case": "dev_concentration",
+          "category": "concentration",
+          "expected": "E1",
+          "predicted": "E1",
+          "top5": [
+            "E1",
+            "N1",
+            "N2",
+            "N3",
+            "N4"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    "P1": {
+      "cases": 4,
+      "exact_accuracy": 1.0,
+      "correct_resolution_coverage": 0.75,
+      "automatic_resolution_rate": 0.75,
+      "abstention_rate": 0.25,
+      "false_automatic_merges": 0,
+      "false_automatic_merge_rate": 0.0,
+      "precision_auto_resolved": 1.0,
+      "recall_expected_resolutions": 1.0,
+      "top5_candidate_recall": 1.0,
+      "mean_latency_ms": 0.1712,
+      "errors": [],
+      "rows": [
+        {
+          "case": "dev_exact",
+          "category": "identifier",
+          "expected": "D1",
+          "predicted": "D1",
+          "top5": [
+            "D1"
+          ],
+          "correct": true
+        },
+        {
+          "case": "dev_strength",
+          "category": "strength",
+          "expected": "D2",
+          "predicted": "D2",
+          "top5": [
+            "D2"
+          ],
+          "correct": true
+        },
+        {
+          "case": "dev_missing",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": null,
+          "top5": [
+            "D1",
+            "D2"
+          ],
+          "correct": true
+        },
+        {
+          "case": "dev_concentration",
+          "category": "concentration",
+          "expected": "E1",
+          "predicted": "E1",
+          "top5": [
+            "E1"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    "P1_no_strength": {
+      "cases": 4,
+      "exact_accuracy": 0.5,
+      "correct_resolution_coverage": 0.25,
+      "automatic_resolution_rate": 0.25,
+      "abstention_rate": 0.75,
+      "false_automatic_merges": 0,
+      "false_automatic_merge_rate": 0.0,
+      "precision_auto_resolved": 1.0,
+      "recall_expected_resolutions": 0.333,
+      "top5_candidate_recall": 1.0,
+      "mean_latency_ms": 0.064,
+      "errors": [
+        {
+          "case": "dev_strength",
+          "category": "strength",
+          "expected": "D2",
+          "predicted": null,
+          "top5": [
+            "D1",
+            "D2"
+          ],
+          "correct": false
+        },
+        {
+          "case": "dev_concentration",
+          "category": "concentration",
+          "expected": "E1",
+          "predicted": null,
+          "top5": [
+            "E1"
+          ],
+          "correct": false
+        }
+      ],
+      "rows": [
+        {
+          "case": "dev_exact",
+          "category": "identifier",
+          "expected": "D1",
+          "predicted": "D1",
+          "top5": [
+            "D1"
+          ],
+          "correct": true
+        },
+        {
+          "case": "dev_strength",
+          "category": "strength",
+          "expected": "D2",
+          "predicted": null,
+          "top5": [
+            "D1",
+            "D2"
+          ],
+          "correct": false
+        },
+        {
+          "case": "dev_missing",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": null,
+          "top5": [
+            "D1",
+            "D2"
+          ],
+          "correct": true
+        },
+        {
+          "case": "dev_concentration",
+          "category": "concentration",
+          "expected": "E1",
+          "predicted": null,
+          "top5": [
+            "E1"
+          ],
+          "correct": false
+        }
+      ]
+    },
+    "P1_no_formulation": {
+      "cases": 4,
+      "exact_accuracy": 0.5,
+      "correct_resolution_coverage": 0.25,
+      "automatic_resolution_rate": 0.25,
+      "abstention_rate": 0.75,
+      "false_automatic_merges": 0,
+      "false_automatic_merge_rate": 0.0,
+      "precision_auto_resolved": 1.0,
+      "recall_expected_resolutions": 0.333,
+      "top5_candidate_recall": 1.0,
+      "mean_latency_ms": 0.061,
+      "errors": [
+        {
+          "case": "dev_strength",
+          "category": "strength",
+          "expected": "D2",
+          "predicted": null,
+          "top5": [
+            "D2"
+          ],
+          "correct": false
+        },
+        {
+          "case": "dev_concentration",
+          "category": "concentration",
+          "expected": "E1",
+          "predicted": null,
+          "top5": [
+            "E1"
+          ],
+          "correct": false
+        }
+      ],
+      "rows": [
+        {
+          "case": "dev_exact",
+          "category": "identifier",
+          "expected": "D1",
+          "predicted": "D1",
+          "top5": [
+            "D1"
+          ],
+          "correct": true
+        },
+        {
+          "case": "dev_strength",
+          "category": "strength",
+          "expected": "D2",
+          "predicted": null,
+          "top5": [
+            "D2"
+          ],
+          "correct": false
+        },
+        {
+          "case": "dev_missing",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": null,
+          "top5": [
+            "D1",
+            "D2"
+          ],
+          "correct": true
+        },
+        {
+          "case": "dev_concentration",
+          "category": "concentration",
+          "expected": "E1",
+          "predicted": null,
+          "top5": [
+            "E1"
+          ],
+          "correct": false
+        }
+      ]
+    },
+    "P1_no_manufacturer": {
+      "cases": 4,
+      "exact_accuracy": 1.0,
+      "correct_resolution_coverage": 0.75,
+      "automatic_resolution_rate": 0.75,
+      "abstention_rate": 0.25,
+      "false_automatic_merges": 0,
+      "false_automatic_merge_rate": 0.0,
+      "precision_auto_resolved": 1.0,
+      "recall_expected_resolutions": 1.0,
+      "top5_candidate_recall": 1.0,
+      "mean_latency_ms": 0.0618,
+      "errors": [],
+      "rows": [
+        {
+          "case": "dev_exact",
+          "category": "identifier",
+          "expected": "D1",
+          "predicted": "D1",
+          "top5": [
+            "D1"
+          ],
+          "correct": true
+        },
+        {
+          "case": "dev_strength",
+          "category": "strength",
+          "expected": "D2",
+          "predicted": "D2",
+          "top5": [
+            "D2"
+          ],
+          "correct": true
+        },
+        {
+          "case": "dev_missing",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": null,
+          "top5": [
+            "D1",
+            "D2"
+          ],
+          "correct": true
+        },
+        {
+          "case": "dev_concentration",
+          "category": "concentration",
+          "expected": "E1",
+          "predicted": "E1",
+          "top5": [
+            "E1"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    "P1_no_abstention": {
+      "cases": 4,
+      "exact_accuracy": 0.75,
+      "correct_resolution_coverage": 0.75,
+      "automatic_resolution_rate": 1.0,
+      "abstention_rate": 0.0,
+      "false_automatic_merges": 1,
+      "false_automatic_merge_rate": 0.25,
+      "precision_auto_resolved": 0.75,
+      "recall_expected_resolutions": 1.0,
+      "top5_candidate_recall": 1.0,
+      "mean_latency_ms": 0.0565,
+      "errors": [
+        {
+          "case": "dev_missing",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": "D1",
+          "top5": [
+            "D1",
+            "D2"
+          ],
+          "correct": false
+        }
+      ],
+      "rows": [
+        {
+          "case": "dev_exact",
+          "category": "identifier",
+          "expected": "D1",
+          "predicted": "D1",
+          "top5": [
+            "D1"
+          ],
+          "correct": true
+        },
+        {
+          "case": "dev_strength",
+          "category": "strength",
+          "expected": "D2",
+          "predicted": "D2",
+          "top5": [
+            "D2"
+          ],
+          "correct": true
+        },
+        {
+          "case": "dev_missing",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": "D1",
+          "top5": [
+            "D1",
+            "D2"
+          ],
+          "correct": false
+        },
+        {
+          "case": "dev_concentration",
+          "category": "concentration",
+          "expected": "E1",
+          "predicted": "E1",
+          "top5": [
+            "E1"
+          ],
+          "correct": true
+        }
+      ]
+    }
+  },
+  "evaluation": {
+    "B0": {
+      "cases": 22,
+      "exact_accuracy": 0.364,
+      "correct_resolution_coverage": 0.273,
+      "automatic_resolution_rate": 0.818,
+      "abstention_rate": 0.182,
+      "false_automatic_merges": 12,
+      "false_automatic_merge_rate": 0.545,
+      "precision_auto_resolved": 0.333,
+      "recall_expected_resolutions": 0.4,
+      "top5_candidate_recall": 0.867,
+      "mean_latency_ms": 0.0131,
+      "errors": [
+        {
+          "case": "eval_identifier_conflict",
+          "category": "identifier_conflict",
+          "expected": null,
+          "predicted": "N1",
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_1000",
+          "category": "strength",
+          "expected": "N2",
+          "predicted": "N1",
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_er",
+          "category": "release_form",
+          "expected": "N3",
+          "predicted": "N1",
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_injection",
+          "category": "dosage_form",
+          "expected": "N4",
+          "predicted": "N1",
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_manufacturer",
+          "category": "manufacturer",
+          "expected": "N5",
+          "predicted": "N1",
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_total_quantity",
+          "category": "concentration",
+          "expected": "L2",
+          "predicted": "L1",
+          "top5": [
+            "L1",
+            "L2"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_combo_b",
+          "category": "combination",
+          "expected": "C2",
+          "predicted": "C1",
+          "top5": [
+            "C1",
+            "C2",
+            "C3"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_combo_wrong_ingredient",
+          "category": "combination",
+          "expected": "C3",
+          "predicted": "C1",
+          "top5": [
+            "C1",
+            "C2",
+            "C3"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_missing_strength",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": "N1",
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_missing_manufacturer",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": "N1",
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_missing_release",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": "N1",
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_ocr_corrupt",
+          "category": "ocr_corruption",
+          "expected": "N1",
+          "predicted": null,
+          "top5": [],
+          "correct": false
+        },
+        {
+          "case": "eval_ocr_wrong_strength",
+          "category": "ocr_corruption",
+          "expected": "N2",
+          "predicted": null,
+          "top5": [],
+          "correct": false
+        },
+        {
+          "case": "eval_name_only",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": "V1",
+          "top5": [
+            "V1"
+          ],
+          "correct": false
+        }
+      ],
+      "rows": [
+        {
+          "case": "eval_identifier",
+          "category": "identifier",
+          "expected": "N1",
+          "predicted": "N1",
+          "top5": [
+            "N1"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_identifier_conflict",
+          "category": "identifier_conflict",
+          "expected": null,
+          "predicted": "N1",
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_500",
+          "category": "strength",
+          "expected": "N1",
+          "predicted": "N1",
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_1000",
+          "category": "strength",
+          "expected": "N2",
+          "predicted": "N1",
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_equivalent_0_5g",
+          "category": "unit_equivalence",
+          "expected": "N1",
+          "predicted": "N1",
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_er",
+          "category": "release_form",
+          "expected": "N3",
+          "predicted": "N1",
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_injection",
+          "category": "dosage_form",
+          "expected": "N4",
+          "predicted": "N1",
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_manufacturer",
+          "category": "manufacturer",
+          "expected": "N5",
+          "predicted": "N1",
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_name_neighbor",
+          "category": "similar_name",
+          "expected": "V1",
+          "predicted": "V1",
+          "top5": [
+            "V1"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_concentration",
+          "category": "concentration",
+          "expected": "L1",
+          "predicted": "L1",
+          "top5": [
+            "L1",
+            "L2"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_total_quantity",
+          "category": "concentration",
+          "expected": "L2",
+          "predicted": "L1",
+          "top5": [
+            "L1",
+            "L2"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_combo_a",
+          "category": "combination",
+          "expected": "C1",
+          "predicted": "C1",
+          "top5": [
+            "C1",
+            "C2",
+            "C3"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_combo_b",
+          "category": "combination",
+          "expected": "C2",
+          "predicted": "C1",
+          "top5": [
+            "C1",
+            "C2",
+            "C3"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_combo_wrong_ingredient",
+          "category": "combination",
+          "expected": "C3",
+          "predicted": "C1",
+          "top5": [
+            "C1",
+            "C2",
+            "C3"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_missing_strength",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": "N1",
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_missing_manufacturer",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": "N1",
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_missing_release",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": "N1",
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_ocr_corrupt",
+          "category": "ocr_corruption",
+          "expected": "N1",
+          "predicted": null,
+          "top5": [],
+          "correct": false
+        },
+        {
+          "case": "eval_ocr_wrong_strength",
+          "category": "ocr_corruption",
+          "expected": "N2",
+          "predicted": null,
+          "top5": [],
+          "correct": false
+        },
+        {
+          "case": "eval_name_only",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": "V1",
+          "top5": [
+            "V1"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_unknown_name",
+          "category": "unknown",
+          "expected": null,
+          "predicted": null,
+          "top5": [],
+          "correct": true
+        },
+        {
+          "case": "eval_unavailable_catalog",
+          "category": "retrieval_failure",
+          "expected": null,
+          "predicted": null,
+          "top5": [],
+          "correct": true
+        }
+      ]
+    },
+    "B1_offline_tier": {
+      "cases": 22,
+      "exact_accuracy": 0.318,
+      "correct_resolution_coverage": 0.273,
+      "automatic_resolution_rate": 0.864,
+      "abstention_rate": 0.136,
+      "false_automatic_merges": 13,
+      "false_automatic_merge_rate": 0.591,
+      "precision_auto_resolved": 0.316,
+      "recall_expected_resolutions": 0.4,
+      "top5_candidate_recall": 1.0,
+      "mean_latency_ms": 0.0072,
+      "errors": [
+        {
+          "case": "eval_identifier_conflict",
+          "category": "identifier_conflict",
+          "expected": null,
+          "predicted": "N1",
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_1000",
+          "category": "strength",
+          "expected": "N2",
+          "predicted": "N1",
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_er",
+          "category": "release_form",
+          "expected": "N3",
+          "predicted": "N1",
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_injection",
+          "category": "dosage_form",
+          "expected": "N4",
+          "predicted": "N1",
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_manufacturer",
+          "category": "manufacturer",
+          "expected": "N5",
+          "predicted": "N1",
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_total_quantity",
+          "category": "concentration",
+          "expected": "L2",
+          "predicted": "L1",
+          "top5": [
+            "L1",
+            "L2",
+            "V1",
+            "C1",
+            "C2"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_combo_b",
+          "category": "combination",
+          "expected": "C2",
+          "predicted": "C1",
+          "top5": [
+            "C1",
+            "C2",
+            "C3",
+            "E1",
+            "N1"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_combo_wrong_ingredient",
+          "category": "combination",
+          "expected": "C3",
+          "predicted": "C1",
+          "top5": [
+            "C1",
+            "C2",
+            "C3",
+            "E1",
+            "N1"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_missing_strength",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": "N1",
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_missing_manufacturer",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": "N1",
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_missing_release",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": "N1",
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_ocr_corrupt",
+          "category": "ocr_corruption",
+          "expected": "N1",
+          "predicted": null,
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_ocr_wrong_strength",
+          "category": "ocr_corruption",
+          "expected": "N2",
+          "predicted": null,
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_name_only",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": "V1",
+          "top5": [
+            "V1",
+            "N1",
+            "N2",
+            "N3",
+            "N4"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_unknown_name",
+          "category": "unknown",
+          "expected": null,
+          "predicted": "V1",
+          "top5": [
+            "V1",
+            "N1",
+            "N2",
+            "N3",
+            "N4"
+          ],
+          "correct": false
+        }
+      ],
+      "rows": [
+        {
+          "case": "eval_identifier",
+          "category": "identifier",
+          "expected": "N1",
+          "predicted": "N1",
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_identifier_conflict",
+          "category": "identifier_conflict",
+          "expected": null,
+          "predicted": "N1",
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_500",
+          "category": "strength",
+          "expected": "N1",
+          "predicted": "N1",
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_1000",
+          "category": "strength",
+          "expected": "N2",
+          "predicted": "N1",
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_equivalent_0_5g",
+          "category": "unit_equivalence",
+          "expected": "N1",
+          "predicted": "N1",
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_er",
+          "category": "release_form",
+          "expected": "N3",
+          "predicted": "N1",
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_injection",
+          "category": "dosage_form",
+          "expected": "N4",
+          "predicted": "N1",
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_manufacturer",
+          "category": "manufacturer",
+          "expected": "N5",
+          "predicted": "N1",
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_name_neighbor",
+          "category": "similar_name",
+          "expected": "V1",
+          "predicted": "V1",
+          "top5": [
+            "V1",
+            "N1",
+            "N2",
+            "N3",
+            "N4"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_concentration",
+          "category": "concentration",
+          "expected": "L1",
+          "predicted": "L1",
+          "top5": [
+            "L1",
+            "L2",
+            "V1",
+            "C1",
+            "C2"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_total_quantity",
+          "category": "concentration",
+          "expected": "L2",
+          "predicted": "L1",
+          "top5": [
+            "L1",
+            "L2",
+            "V1",
+            "C1",
+            "C2"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_combo_a",
+          "category": "combination",
+          "expected": "C1",
+          "predicted": "C1",
+          "top5": [
+            "C1",
+            "C2",
+            "C3",
+            "E1",
+            "N1"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_combo_b",
+          "category": "combination",
+          "expected": "C2",
+          "predicted": "C1",
+          "top5": [
+            "C1",
+            "C2",
+            "C3",
+            "E1",
+            "N1"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_combo_wrong_ingredient",
+          "category": "combination",
+          "expected": "C3",
+          "predicted": "C1",
+          "top5": [
+            "C1",
+            "C2",
+            "C3",
+            "E1",
+            "N1"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_missing_strength",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": "N1",
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_missing_manufacturer",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": "N1",
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_missing_release",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": "N1",
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_ocr_corrupt",
+          "category": "ocr_corruption",
+          "expected": "N1",
+          "predicted": null,
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_ocr_wrong_strength",
+          "category": "ocr_corruption",
+          "expected": "N2",
+          "predicted": null,
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_name_only",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": "V1",
+          "top5": [
+            "V1",
+            "N1",
+            "N2",
+            "N3",
+            "N4"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_unknown_name",
+          "category": "unknown",
+          "expected": null,
+          "predicted": "V1",
+          "top5": [
+            "V1",
+            "N1",
+            "N2",
+            "N3",
+            "N4"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_unavailable_catalog",
+          "category": "retrieval_failure",
+          "expected": null,
+          "predicted": null,
+          "top5": [],
+          "correct": true
+        }
+      ]
+    },
+    "P1": {
+      "cases": 22,
+      "exact_accuracy": 0.773,
+      "correct_resolution_coverage": 0.455,
+      "automatic_resolution_rate": 0.455,
+      "abstention_rate": 0.545,
+      "false_automatic_merges": 0,
+      "false_automatic_merge_rate": 0.0,
+      "precision_auto_resolved": 1.0,
+      "recall_expected_resolutions": 0.667,
+      "top5_candidate_recall": 1.0,
+      "mean_latency_ms": 0.0909,
+      "errors": [
+        {
+          "case": "eval_combo_a",
+          "category": "combination",
+          "expected": "C1",
+          "predicted": null,
+          "top5": [
+            "C1"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_combo_b",
+          "category": "combination",
+          "expected": "C2",
+          "predicted": null,
+          "top5": [
+            "C2"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_combo_wrong_ingredient",
+          "category": "combination",
+          "expected": "C3",
+          "predicted": null,
+          "top5": [
+            "C3"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_ocr_corrupt",
+          "category": "ocr_corruption",
+          "expected": "N1",
+          "predicted": null,
+          "top5": [
+            "N1"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_ocr_wrong_strength",
+          "category": "ocr_corruption",
+          "expected": "N2",
+          "predicted": null,
+          "top5": [
+            "N2"
+          ],
+          "correct": false
+        }
+      ],
+      "rows": [
+        {
+          "case": "eval_identifier",
+          "category": "identifier",
+          "expected": "N1",
+          "predicted": "N1",
+          "top5": [
+            "N1"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_identifier_conflict",
+          "category": "identifier_conflict",
+          "expected": null,
+          "predicted": null,
+          "top5": [],
+          "correct": true
+        },
+        {
+          "case": "eval_500",
+          "category": "strength",
+          "expected": "N1",
+          "predicted": "N1",
+          "top5": [
+            "N1"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_1000",
+          "category": "strength",
+          "expected": "N2",
+          "predicted": "N2",
+          "top5": [
+            "N2"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_equivalent_0_5g",
+          "category": "unit_equivalence",
+          "expected": "N1",
+          "predicted": "N1",
+          "top5": [
+            "N1"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_er",
+          "category": "release_form",
+          "expected": "N3",
+          "predicted": "N3",
+          "top5": [
+            "N3"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_injection",
+          "category": "dosage_form",
+          "expected": "N4",
+          "predicted": "N4",
+          "top5": [
+            "N4"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_manufacturer",
+          "category": "manufacturer",
+          "expected": "N5",
+          "predicted": "N5",
+          "top5": [
+            "N5"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_name_neighbor",
+          "category": "similar_name",
+          "expected": "V1",
+          "predicted": "V1",
+          "top5": [
+            "V1"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_concentration",
+          "category": "concentration",
+          "expected": "L1",
+          "predicted": "L1",
+          "top5": [
+            "L1"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_total_quantity",
+          "category": "concentration",
+          "expected": "L2",
+          "predicted": "L2",
+          "top5": [
+            "L2"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_combo_a",
+          "category": "combination",
+          "expected": "C1",
+          "predicted": null,
+          "top5": [
+            "C1"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_combo_b",
+          "category": "combination",
+          "expected": "C2",
+          "predicted": null,
+          "top5": [
+            "C2"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_combo_wrong_ingredient",
+          "category": "combination",
+          "expected": "C3",
+          "predicted": null,
+          "top5": [
+            "C3"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_missing_strength",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": null,
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N5"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_missing_manufacturer",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": null,
+          "top5": [
+            "N1",
+            "N5"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_missing_release",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": null,
+          "top5": [
+            "N1",
+            "N3"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_ocr_corrupt",
+          "category": "ocr_corruption",
+          "expected": "N1",
+          "predicted": null,
+          "top5": [
+            "N1"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_ocr_wrong_strength",
+          "category": "ocr_corruption",
+          "expected": "N2",
+          "predicted": null,
+          "top5": [
+            "N2"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_name_only",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": null,
+          "top5": [
+            "V1",
+            "N1",
+            "N2",
+            "N3",
+            "N4"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_unknown_name",
+          "category": "unknown",
+          "expected": null,
+          "predicted": null,
+          "top5": [],
+          "correct": true
+        },
+        {
+          "case": "eval_unavailable_catalog",
+          "category": "retrieval_failure",
+          "expected": null,
+          "predicted": null,
+          "top5": [],
+          "correct": true
+        }
+      ]
+    },
+    "P1_no_strength": {
+      "cases": 22,
+      "exact_accuracy": 0.364,
+      "correct_resolution_coverage": 0.045,
+      "automatic_resolution_rate": 0.045,
+      "abstention_rate": 0.955,
+      "false_automatic_merges": 0,
+      "false_automatic_merge_rate": 0.0,
+      "precision_auto_resolved": 1.0,
+      "recall_expected_resolutions": 0.067,
+      "top5_candidate_recall": 1.0,
+      "mean_latency_ms": 0.0892,
+      "errors": [
+        {
+          "case": "eval_500",
+          "category": "strength",
+          "expected": "N1",
+          "predicted": null,
+          "top5": [
+            "N1",
+            "N2"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_1000",
+          "category": "strength",
+          "expected": "N2",
+          "predicted": null,
+          "top5": [
+            "N1",
+            "N2"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_equivalent_0_5g",
+          "category": "unit_equivalence",
+          "expected": "N1",
+          "predicted": null,
+          "top5": [
+            "N1",
+            "N2"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_er",
+          "category": "release_form",
+          "expected": "N3",
+          "predicted": null,
+          "top5": [
+            "N3"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_injection",
+          "category": "dosage_form",
+          "expected": "N4",
+          "predicted": null,
+          "top5": [
+            "N4"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_manufacturer",
+          "category": "manufacturer",
+          "expected": "N5",
+          "predicted": null,
+          "top5": [
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_name_neighbor",
+          "category": "similar_name",
+          "expected": "V1",
+          "predicted": null,
+          "top5": [
+            "V1"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_concentration",
+          "category": "concentration",
+          "expected": "L1",
+          "predicted": null,
+          "top5": [
+            "L1"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_total_quantity",
+          "category": "concentration",
+          "expected": "L2",
+          "predicted": null,
+          "top5": [
+            "L2"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_combo_a",
+          "category": "combination",
+          "expected": "C1",
+          "predicted": null,
+          "top5": [
+            "C1",
+            "C2"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_combo_b",
+          "category": "combination",
+          "expected": "C2",
+          "predicted": null,
+          "top5": [
+            "C1",
+            "C2"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_combo_wrong_ingredient",
+          "category": "combination",
+          "expected": "C3",
+          "predicted": null,
+          "top5": [
+            "C3"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_ocr_corrupt",
+          "category": "ocr_corruption",
+          "expected": "N1",
+          "predicted": null,
+          "top5": [
+            "N1",
+            "N2"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_ocr_wrong_strength",
+          "category": "ocr_corruption",
+          "expected": "N2",
+          "predicted": null,
+          "top5": [
+            "N1",
+            "N2"
+          ],
+          "correct": false
+        }
+      ],
+      "rows": [
+        {
+          "case": "eval_identifier",
+          "category": "identifier",
+          "expected": "N1",
+          "predicted": "N1",
+          "top5": [
+            "N1"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_identifier_conflict",
+          "category": "identifier_conflict",
+          "expected": null,
+          "predicted": null,
+          "top5": [],
+          "correct": true
+        },
+        {
+          "case": "eval_500",
+          "category": "strength",
+          "expected": "N1",
+          "predicted": null,
+          "top5": [
+            "N1",
+            "N2"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_1000",
+          "category": "strength",
+          "expected": "N2",
+          "predicted": null,
+          "top5": [
+            "N1",
+            "N2"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_equivalent_0_5g",
+          "category": "unit_equivalence",
+          "expected": "N1",
+          "predicted": null,
+          "top5": [
+            "N1",
+            "N2"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_er",
+          "category": "release_form",
+          "expected": "N3",
+          "predicted": null,
+          "top5": [
+            "N3"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_injection",
+          "category": "dosage_form",
+          "expected": "N4",
+          "predicted": null,
+          "top5": [
+            "N4"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_manufacturer",
+          "category": "manufacturer",
+          "expected": "N5",
+          "predicted": null,
+          "top5": [
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_name_neighbor",
+          "category": "similar_name",
+          "expected": "V1",
+          "predicted": null,
+          "top5": [
+            "V1"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_concentration",
+          "category": "concentration",
+          "expected": "L1",
+          "predicted": null,
+          "top5": [
+            "L1"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_total_quantity",
+          "category": "concentration",
+          "expected": "L2",
+          "predicted": null,
+          "top5": [
+            "L2"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_combo_a",
+          "category": "combination",
+          "expected": "C1",
+          "predicted": null,
+          "top5": [
+            "C1",
+            "C2"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_combo_b",
+          "category": "combination",
+          "expected": "C2",
+          "predicted": null,
+          "top5": [
+            "C1",
+            "C2"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_combo_wrong_ingredient",
+          "category": "combination",
+          "expected": "C3",
+          "predicted": null,
+          "top5": [
+            "C3"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_missing_strength",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": null,
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N5"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_missing_manufacturer",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": null,
+          "top5": [
+            "N1",
+            "N2",
+            "N5"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_missing_release",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": null,
+          "top5": [
+            "N1",
+            "N2",
+            "N3"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_ocr_corrupt",
+          "category": "ocr_corruption",
+          "expected": "N1",
+          "predicted": null,
+          "top5": [
+            "N1",
+            "N2"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_ocr_wrong_strength",
+          "category": "ocr_corruption",
+          "expected": "N2",
+          "predicted": null,
+          "top5": [
+            "N1",
+            "N2"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_name_only",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": null,
+          "top5": [
+            "V1",
+            "N1",
+            "N2",
+            "N3",
+            "N4"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_unknown_name",
+          "category": "unknown",
+          "expected": null,
+          "predicted": null,
+          "top5": [],
+          "correct": true
+        },
+        {
+          "case": "eval_unavailable_catalog",
+          "category": "retrieval_failure",
+          "expected": null,
+          "predicted": null,
+          "top5": [],
+          "correct": true
+        }
+      ]
+    },
+    "P1_no_formulation": {
+      "cases": 22,
+      "exact_accuracy": 0.364,
+      "correct_resolution_coverage": 0.045,
+      "automatic_resolution_rate": 0.045,
+      "abstention_rate": 0.955,
+      "false_automatic_merges": 0,
+      "false_automatic_merge_rate": 0.0,
+      "precision_auto_resolved": 1.0,
+      "recall_expected_resolutions": 0.067,
+      "top5_candidate_recall": 1.0,
+      "mean_latency_ms": 0.0927,
+      "errors": [
+        {
+          "case": "eval_500",
+          "category": "strength",
+          "expected": "N1",
+          "predicted": null,
+          "top5": [
+            "N1",
+            "N3",
+            "N4"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_1000",
+          "category": "strength",
+          "expected": "N2",
+          "predicted": null,
+          "top5": [
+            "N2"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_equivalent_0_5g",
+          "category": "unit_equivalence",
+          "expected": "N1",
+          "predicted": null,
+          "top5": [
+            "N1",
+            "N3",
+            "N4"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_er",
+          "category": "release_form",
+          "expected": "N3",
+          "predicted": null,
+          "top5": [
+            "N1",
+            "N3",
+            "N4"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_injection",
+          "category": "dosage_form",
+          "expected": "N4",
+          "predicted": null,
+          "top5": [
+            "N1",
+            "N3",
+            "N4"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_manufacturer",
+          "category": "manufacturer",
+          "expected": "N5",
+          "predicted": null,
+          "top5": [
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_name_neighbor",
+          "category": "similar_name",
+          "expected": "V1",
+          "predicted": null,
+          "top5": [
+            "V1"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_concentration",
+          "category": "concentration",
+          "expected": "L1",
+          "predicted": null,
+          "top5": [
+            "L1"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_total_quantity",
+          "category": "concentration",
+          "expected": "L2",
+          "predicted": null,
+          "top5": [
+            "L2"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_combo_a",
+          "category": "combination",
+          "expected": "C1",
+          "predicted": null,
+          "top5": [
+            "C1"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_combo_b",
+          "category": "combination",
+          "expected": "C2",
+          "predicted": null,
+          "top5": [
+            "C2"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_combo_wrong_ingredient",
+          "category": "combination",
+          "expected": "C3",
+          "predicted": null,
+          "top5": [
+            "C3"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_ocr_corrupt",
+          "category": "ocr_corruption",
+          "expected": "N1",
+          "predicted": null,
+          "top5": [
+            "N1",
+            "N3",
+            "N4"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_ocr_wrong_strength",
+          "category": "ocr_corruption",
+          "expected": "N2",
+          "predicted": null,
+          "top5": [
+            "N2"
+          ],
+          "correct": false
+        }
+      ],
+      "rows": [
+        {
+          "case": "eval_identifier",
+          "category": "identifier",
+          "expected": "N1",
+          "predicted": "N1",
+          "top5": [
+            "N1"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_identifier_conflict",
+          "category": "identifier_conflict",
+          "expected": null,
+          "predicted": null,
+          "top5": [],
+          "correct": true
+        },
+        {
+          "case": "eval_500",
+          "category": "strength",
+          "expected": "N1",
+          "predicted": null,
+          "top5": [
+            "N1",
+            "N3",
+            "N4"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_1000",
+          "category": "strength",
+          "expected": "N2",
+          "predicted": null,
+          "top5": [
+            "N2"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_equivalent_0_5g",
+          "category": "unit_equivalence",
+          "expected": "N1",
+          "predicted": null,
+          "top5": [
+            "N1",
+            "N3",
+            "N4"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_er",
+          "category": "release_form",
+          "expected": "N3",
+          "predicted": null,
+          "top5": [
+            "N1",
+            "N3",
+            "N4"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_injection",
+          "category": "dosage_form",
+          "expected": "N4",
+          "predicted": null,
+          "top5": [
+            "N1",
+            "N3",
+            "N4"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_manufacturer",
+          "category": "manufacturer",
+          "expected": "N5",
+          "predicted": null,
+          "top5": [
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_name_neighbor",
+          "category": "similar_name",
+          "expected": "V1",
+          "predicted": null,
+          "top5": [
+            "V1"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_concentration",
+          "category": "concentration",
+          "expected": "L1",
+          "predicted": null,
+          "top5": [
+            "L1"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_total_quantity",
+          "category": "concentration",
+          "expected": "L2",
+          "predicted": null,
+          "top5": [
+            "L2"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_combo_a",
+          "category": "combination",
+          "expected": "C1",
+          "predicted": null,
+          "top5": [
+            "C1"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_combo_b",
+          "category": "combination",
+          "expected": "C2",
+          "predicted": null,
+          "top5": [
+            "C2"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_combo_wrong_ingredient",
+          "category": "combination",
+          "expected": "C3",
+          "predicted": null,
+          "top5": [
+            "C3"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_missing_strength",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": null,
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_missing_manufacturer",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": null,
+          "top5": [
+            "N1",
+            "N3",
+            "N4",
+            "N5"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_missing_release",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": null,
+          "top5": [
+            "N1",
+            "N3",
+            "N4"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_ocr_corrupt",
+          "category": "ocr_corruption",
+          "expected": "N1",
+          "predicted": null,
+          "top5": [
+            "N1",
+            "N3",
+            "N4"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_ocr_wrong_strength",
+          "category": "ocr_corruption",
+          "expected": "N2",
+          "predicted": null,
+          "top5": [
+            "N2"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_name_only",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": null,
+          "top5": [
+            "V1",
+            "N1",
+            "N2",
+            "N3",
+            "N4"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_unknown_name",
+          "category": "unknown",
+          "expected": null,
+          "predicted": null,
+          "top5": [],
+          "correct": true
+        },
+        {
+          "case": "eval_unavailable_catalog",
+          "category": "retrieval_failure",
+          "expected": null,
+          "predicted": null,
+          "top5": [],
+          "correct": true
+        }
+      ]
+    },
+    "P1_no_manufacturer": {
+      "cases": 22,
+      "exact_accuracy": 0.636,
+      "correct_resolution_coverage": 0.318,
+      "automatic_resolution_rate": 0.318,
+      "abstention_rate": 0.682,
+      "false_automatic_merges": 0,
+      "false_automatic_merge_rate": 0.0,
+      "precision_auto_resolved": 1.0,
+      "recall_expected_resolutions": 0.467,
+      "top5_candidate_recall": 1.0,
+      "mean_latency_ms": 0.0956,
+      "errors": [
+        {
+          "case": "eval_500",
+          "category": "strength",
+          "expected": "N1",
+          "predicted": null,
+          "top5": [
+            "N1",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_equivalent_0_5g",
+          "category": "unit_equivalence",
+          "expected": "N1",
+          "predicted": null,
+          "top5": [
+            "N1",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_manufacturer",
+          "category": "manufacturer",
+          "expected": "N5",
+          "predicted": null,
+          "top5": [
+            "N1",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_combo_a",
+          "category": "combination",
+          "expected": "C1",
+          "predicted": null,
+          "top5": [
+            "C1"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_combo_b",
+          "category": "combination",
+          "expected": "C2",
+          "predicted": null,
+          "top5": [
+            "C2"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_combo_wrong_ingredient",
+          "category": "combination",
+          "expected": "C3",
+          "predicted": null,
+          "top5": [
+            "C3"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_ocr_corrupt",
+          "category": "ocr_corruption",
+          "expected": "N1",
+          "predicted": null,
+          "top5": [
+            "N1",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_ocr_wrong_strength",
+          "category": "ocr_corruption",
+          "expected": "N2",
+          "predicted": null,
+          "top5": [
+            "N2"
+          ],
+          "correct": false
+        }
+      ],
+      "rows": [
+        {
+          "case": "eval_identifier",
+          "category": "identifier",
+          "expected": "N1",
+          "predicted": "N1",
+          "top5": [
+            "N1"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_identifier_conflict",
+          "category": "identifier_conflict",
+          "expected": null,
+          "predicted": null,
+          "top5": [],
+          "correct": true
+        },
+        {
+          "case": "eval_500",
+          "category": "strength",
+          "expected": "N1",
+          "predicted": null,
+          "top5": [
+            "N1",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_1000",
+          "category": "strength",
+          "expected": "N2",
+          "predicted": "N2",
+          "top5": [
+            "N2"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_equivalent_0_5g",
+          "category": "unit_equivalence",
+          "expected": "N1",
+          "predicted": null,
+          "top5": [
+            "N1",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_er",
+          "category": "release_form",
+          "expected": "N3",
+          "predicted": "N3",
+          "top5": [
+            "N3"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_injection",
+          "category": "dosage_form",
+          "expected": "N4",
+          "predicted": "N4",
+          "top5": [
+            "N4"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_manufacturer",
+          "category": "manufacturer",
+          "expected": "N5",
+          "predicted": null,
+          "top5": [
+            "N1",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_name_neighbor",
+          "category": "similar_name",
+          "expected": "V1",
+          "predicted": "V1",
+          "top5": [
+            "V1"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_concentration",
+          "category": "concentration",
+          "expected": "L1",
+          "predicted": "L1",
+          "top5": [
+            "L1"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_total_quantity",
+          "category": "concentration",
+          "expected": "L2",
+          "predicted": "L2",
+          "top5": [
+            "L2"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_combo_a",
+          "category": "combination",
+          "expected": "C1",
+          "predicted": null,
+          "top5": [
+            "C1"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_combo_b",
+          "category": "combination",
+          "expected": "C2",
+          "predicted": null,
+          "top5": [
+            "C2"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_combo_wrong_ingredient",
+          "category": "combination",
+          "expected": "C3",
+          "predicted": null,
+          "top5": [
+            "C3"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_missing_strength",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": null,
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N5"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_missing_manufacturer",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": null,
+          "top5": [
+            "N1",
+            "N5"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_missing_release",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": null,
+          "top5": [
+            "N1",
+            "N3",
+            "N5"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_ocr_corrupt",
+          "category": "ocr_corruption",
+          "expected": "N1",
+          "predicted": null,
+          "top5": [
+            "N1",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_ocr_wrong_strength",
+          "category": "ocr_corruption",
+          "expected": "N2",
+          "predicted": null,
+          "top5": [
+            "N2"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_name_only",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": null,
+          "top5": [
+            "V1",
+            "N1",
+            "N2",
+            "N3",
+            "N4"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_unknown_name",
+          "category": "unknown",
+          "expected": null,
+          "predicted": null,
+          "top5": [],
+          "correct": true
+        },
+        {
+          "case": "eval_unavailable_catalog",
+          "category": "retrieval_failure",
+          "expected": null,
+          "predicted": null,
+          "top5": [],
+          "correct": true
+        }
+      ]
+    },
+    "P1_no_abstention": {
+      "cases": 22,
+      "exact_accuracy": 0.818,
+      "correct_resolution_coverage": 0.682,
+      "automatic_resolution_rate": 0.864,
+      "abstention_rate": 0.136,
+      "false_automatic_merges": 4,
+      "false_automatic_merge_rate": 0.182,
+      "precision_auto_resolved": 0.789,
+      "recall_expected_resolutions": 1.0,
+      "top5_candidate_recall": 1.0,
+      "mean_latency_ms": 0.0982,
+      "errors": [
+        {
+          "case": "eval_missing_strength",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": "N1",
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_missing_manufacturer",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": "N1",
+          "top5": [
+            "N1",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_missing_release",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": "N1",
+          "top5": [
+            "N1",
+            "N3"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_name_only",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": "V1",
+          "top5": [
+            "V1",
+            "N1",
+            "N2",
+            "N3",
+            "N4"
+          ],
+          "correct": false
+        }
+      ],
+      "rows": [
+        {
+          "case": "eval_identifier",
+          "category": "identifier",
+          "expected": "N1",
+          "predicted": "N1",
+          "top5": [
+            "N1"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_identifier_conflict",
+          "category": "identifier_conflict",
+          "expected": null,
+          "predicted": null,
+          "top5": [],
+          "correct": true
+        },
+        {
+          "case": "eval_500",
+          "category": "strength",
+          "expected": "N1",
+          "predicted": "N1",
+          "top5": [
+            "N1"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_1000",
+          "category": "strength",
+          "expected": "N2",
+          "predicted": "N2",
+          "top5": [
+            "N2"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_equivalent_0_5g",
+          "category": "unit_equivalence",
+          "expected": "N1",
+          "predicted": "N1",
+          "top5": [
+            "N1"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_er",
+          "category": "release_form",
+          "expected": "N3",
+          "predicted": "N3",
+          "top5": [
+            "N3"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_injection",
+          "category": "dosage_form",
+          "expected": "N4",
+          "predicted": "N4",
+          "top5": [
+            "N4"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_manufacturer",
+          "category": "manufacturer",
+          "expected": "N5",
+          "predicted": "N5",
+          "top5": [
+            "N5"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_name_neighbor",
+          "category": "similar_name",
+          "expected": "V1",
+          "predicted": "V1",
+          "top5": [
+            "V1"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_concentration",
+          "category": "concentration",
+          "expected": "L1",
+          "predicted": "L1",
+          "top5": [
+            "L1"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_total_quantity",
+          "category": "concentration",
+          "expected": "L2",
+          "predicted": "L2",
+          "top5": [
+            "L2"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_combo_a",
+          "category": "combination",
+          "expected": "C1",
+          "predicted": "C1",
+          "top5": [
+            "C1"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_combo_b",
+          "category": "combination",
+          "expected": "C2",
+          "predicted": "C2",
+          "top5": [
+            "C2"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_combo_wrong_ingredient",
+          "category": "combination",
+          "expected": "C3",
+          "predicted": "C3",
+          "top5": [
+            "C3"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_missing_strength",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": "N1",
+          "top5": [
+            "N1",
+            "N2",
+            "N3",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_missing_manufacturer",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": "N1",
+          "top5": [
+            "N1",
+            "N5"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_missing_release",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": "N1",
+          "top5": [
+            "N1",
+            "N3"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_ocr_corrupt",
+          "category": "ocr_corruption",
+          "expected": "N1",
+          "predicted": "N1",
+          "top5": [
+            "N1"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_ocr_wrong_strength",
+          "category": "ocr_corruption",
+          "expected": "N2",
+          "predicted": "N2",
+          "top5": [
+            "N2"
+          ],
+          "correct": true
+        },
+        {
+          "case": "eval_name_only",
+          "category": "missing_fields",
+          "expected": null,
+          "predicted": "V1",
+          "top5": [
+            "V1",
+            "N1",
+            "N2",
+            "N3",
+            "N4"
+          ],
+          "correct": false
+        },
+        {
+          "case": "eval_unknown_name",
+          "category": "unknown",
+          "expected": null,
+          "predicted": null,
+          "top5": [],
+          "correct": true
+        },
+        {
+          "case": "eval_unavailable_catalog",
+          "category": "retrieval_failure",
+          "expected": null,
+          "predicted": null,
+          "top5": [],
+          "correct": true
+        }
+      ]
+    }
+  },
+  "regulatory_synthetic_cases": 4,
+  "false_regulatory_matches": 0,
+  "bundled_catalog_retrieval": {
+    "query": "Paracetamol",
+    "returned": 12,
+    "latency_ms": 1.441,
+    "source": "bundled unreviewed catalog"
+  }
+}

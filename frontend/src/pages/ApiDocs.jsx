@@ -54,7 +54,7 @@ resp = httpx.post(f"{BASE}/verify/barcode", json={
     "location": {"lat": 19.076, "lng": 72.877}
 })
 result = resp.json()
-print(f"{result['verdict']} — {result['confidence']}% — {result['brand_name']}")
+print(result['assessment'], result['evidence_persistence'])
 
 # Check drug interactions
 resp = httpx.post(f"{BASE}/interactions/check", json={
@@ -90,7 +90,7 @@ const verify = await fetch(\`\${BASE}/verify/barcode\`, {
   })
 }).then(r => r.json());
 
-console.log(\`\${verify.verdict} — \${verify.confidence}% — \${verify.brand_name}\`);
+console.log(verify.assessment, verify.evidence_persistence);
 
 // Check interactions
 const ix = await fetch(\`\${BASE}/interactions/check\`, {

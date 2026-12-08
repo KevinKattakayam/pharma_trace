@@ -1,7 +1,6 @@
 import SafetyIntelPanel from './SafetyIntelPanel';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import ConfidenceGauge from './ConfidenceGauge';
 import AIDisclaimer from './AIDisclaimer';
 import { getVerdictLabel, getVerdictClass, formatNDC } from '../utils/formatters';
 import {
@@ -9,6 +8,8 @@ import {
 } from 'chart.js';
 import { Line } from 'react-chartjs-2';
 import api from '../utils/api';
+import AssessmentSummary from './AssessmentSummary';
+import CandidateComparison from './CandidateComparison';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend);
 
@@ -21,14 +22,13 @@ const Icons = {
   lock: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
 };
 
-function EvidenceItem({ status, text, weight }) {
+function EvidenceItem({ status, text }) {
   return (
     <li className="evidence-item">
       <span className={`evidence-item__icon evidence-item__icon--${status}`}>
         {status === 'pass' ? '✓' : status === 'fail' ? '✗' : '⚠'}
       </span>
       <div className="evidence-item__text">{text}</div>
-      {weight && <div className="evidence-item__weight">{weight}%</div>}
     </li>
   );
 }
@@ -129,6 +129,12 @@ export default function DrugResult({ data, onRecheck }) {
               <strong>Review required.</strong> This result matches available records only; it does not prove the physical medicine pack is genuine. Confirm with a pharmacist, manufacturer, or authorised supplier before dispensing or taking it.
             </div>
           )}
+          {data.identity_resolution && (
+            <section aria-label="Medicine identity" className="drug-result__section">
+              <strong>{data.identity_resolution.status === 'resolved' ? 'Product identity resolved' : data.identity_resolution.status === 'ambiguous' ? 'Identity requires confirmation' : 'Product identity unavailable'}</strong>
+              {data.identity_resolution.status !== 'resolved' && <p>{data.identity_resolution.reason}</p>}
+            </section>
+          )}
           {data.expiry_info?.status === 'expired' && (
             <div style={{ 
               background: 'var(--danger)', color: 'white', padding: '1rem', 
@@ -145,7 +151,7 @@ export default function DrugResult({ data, onRecheck }) {
               <span className={`badge badge--${vc}`}>
                 {getVerdictLabel(data.verdict)}
               </span>
-              {data.has_recall && (
+              {data.recall_status === 'active' && (
                 <span className="badge badge--danger" style={{ animation: 'pulse 2s infinite' }}>
                   Active Recall
                 </span>
@@ -183,10 +189,15 @@ export default function DrugResult({ data, onRecheck }) {
               </div>
             )}
             <h2 className="drug-result__name" style={{ fontSize: '1.75rem', lineHeight: 1.1 }}>
-              {data.brand_name || 'Unknown Drug'}
+              {data.identity_resolution && data.identity_resolution.status !== 'resolved'
+                ? 'Medicine identity requires confirmation' : data.brand_name || 'Unknown Drug'}
             </h2>
+            {data.identity_resolution && data.identity_resolution.status !== 'resolved' && data.brand_name && (
+              <p className="drug-result__generic">Observed name: {data.brand_name} (unconfirmed)</p>
+            )}
             <p className="drug-result__generic" style={{ marginTop: '0.5rem', opacity: 0.8 }}>
-              {data.generic_name}
+              {data.identity_resolution && data.identity_resolution.status !== 'resolved' && data.generic_name
+                ? `Reference ingredient (unconfirmed): ${data.generic_name}` : data.generic_name}
             </p>
             <p className="drug-result__manufacturer" style={{ marginTop: '0.25rem' }}>
               {data.manufacturer}
@@ -194,7 +205,9 @@ export default function DrugResult({ data, onRecheck }) {
           </div>
           
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem' }}>
-            <ConfidenceGauge value={data.confidence || 0} size={110} />
+            <span className="badge badge--info">Physical authenticity not established</span>
+            {data.evidence_persistence === 'failed' && <p role="status">Evidence could not be saved.</p>}
+            {data.evidence_decision?.findings?.length > 0 && <details><summary>Evidence findings</summary><ul>{data.evidence_decision.findings.map(f => <li key={`${f.rule_id}-${f.evidence_ids.join('-')}`}>{f.interpretation}{f.possible ? ' (requires confirmation)' : ''}</li>)}</ul></details>}
             
             {/* Expiry Badge */}
             {data.expiry_info?.status && data.expiry_info.status !== 'unknown' && (
@@ -206,17 +219,17 @@ export default function DrugResult({ data, onRecheck }) {
                 textAlign: 'center',
                 background: data.expiry_info.status === 'expired' ? 'var(--danger-bg)' 
                           : data.expiry_info.status === 'expiring_soon' ? 'var(--warn-bg)' 
-                          : 'var(--safe-bg)',
+                  : 'var(--bg-tertiary)',
                 color: data.expiry_info.status === 'expired' ? 'var(--danger)' 
                      : data.expiry_info.status === 'expiring_soon' ? 'var(--warn)' 
-                     : 'var(--safe)',
+                  : 'var(--text-2)',
                 border: `1px solid ${data.expiry_info.status === 'expired' ? 'var(--danger)' 
                                    : data.expiry_info.status === 'expiring_soon' ? 'var(--warn)' 
-                                   : 'var(--safe)'}`
+                                   : 'var(--border-1)'}`
               }}>
                 {data.expiry_info.status === 'expired' && `❌ EXPIRED`}
                 {data.expiry_info.status === 'expiring_soon' && `⚠️ Expiring soon — ${data.expiry_info.days_remaining} days left`}
-                {data.expiry_info.status === 'safe' && `✅ Expires in ${Math.floor(data.expiry_info.days_remaining / 30)} months`}
+                {data.expiry_info.status === 'safe' && `Recorded expiry is in ${Math.floor(data.expiry_info.days_remaining / 30)} months`}
               </div>
             )}
           </div>
@@ -226,9 +239,9 @@ export default function DrugResult({ data, onRecheck }) {
         <div className="drug-result__meta" style={{ marginTop: '1.5rem' }}>
           {[
             { l: data.ndc?.startsWith('CDSCO-') ? 'Registry ID' : 'NDC Code', v: data.ndc?.startsWith('CDSCO-') ? 'Unassigned (Internal)' : formatNDC(data.ndc), i: Icons.ndc },
-            { l: 'Admn Route', v: data.route || 'Oral', i: Icons.route },
-            { l: 'Dose Form', v: data.product_type || 'Tablet', i: Icons.type },
-            { l: 'Recall Status', v: data.has_recall ? 'Flagged' : 'Cleared', i: Icons.safety, c: data.has_recall ? 'var(--danger)' : 'var(--safe)' },
+            { l: 'Administration route', v: data.route || 'Not established', i: Icons.route },
+            { l: 'Dose form', v: data.product_type || 'Not established', i: Icons.type },
+            { l: 'Recall Status', v: data.recall_status === 'active' ? 'Alert reported' : data.assessment?.regulatory_alert === 'not_found_in_current_snapshot' ? 'No match in current snapshot' : 'Coverage unavailable', i: Icons.safety, c: 'var(--text-2)' },
           ].map((m, i) => (
             <div key={i} className="drug-result__meta-item">
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.4rem' }}>
@@ -239,6 +252,11 @@ export default function DrugResult({ data, onRecheck }) {
             </div>
           ))}
         </div>
+
+        <AssessmentSummary assessment={data.assessment} />
+        <CandidateComparison resolution={data.identity_resolution} />
+        {data.evidence_reference && data.evidence_persistence === 'recorded' &&
+          <button className="btn btn--secondary" onClick={() => navigate(`/investigation/${encodeURIComponent(data.evidence_reference)}`)}>Inspect saved evidence and replay</button>}
 
         {/* Clinical Evidence Section */}
         <SafetyIntelPanel data={data} />
@@ -251,7 +269,7 @@ export default function DrugResult({ data, onRecheck }) {
             </div>
             <ul className="evidence-list">
               {data.evidence.map((e, i) => (
-                <EvidenceItem key={i} status={e.status} text={e.description} weight={e.weight} />
+                <EvidenceItem key={i} status={e.status} text={e.description} />
               ))}
             </ul>
           </div>
@@ -305,7 +323,7 @@ export default function DrugResult({ data, onRecheck }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
              <span style={{ color: 'var(--accent)' }}>{Icons.lock}</span>
              <span style={{ fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-3)' }}>
-               Verification Signature
+               Verification record
              </span>
           </div>
           <div style={{
@@ -313,7 +331,7 @@ export default function DrugResult({ data, onRecheck }) {
             background: 'var(--bg-primary)', padding: '0.6rem', borderRadius: '8px',
             wordBreak: 'break-all', opacity: 0.8, border: '1px solid var(--border-1)'
           }}>
-             SHA256: {data.audit_hash || '7d8f...3e21'}
+             {data.audit_hash ? `Audit hash: ${data.audit_hash}` : 'Audit hash unavailable'}
           </div>
           {data.identification_source && (
             <div style={{
@@ -325,8 +343,7 @@ export default function DrugResult({ data, onRecheck }) {
             </div>
           )}
           <p style={{ fontSize: '0.6875rem', color: 'var(--text-3)', lineHeight: 1.5 }}>
-            This result is generated by an ensemble of AI agents querying independent sources. 
-            Validation ID: {Math.random().toString(36).substr(2, 9).toUpperCase()}
+            The audit hash identifies a recorded result. It does not establish physical authenticity.
           </p>
         </div>
         

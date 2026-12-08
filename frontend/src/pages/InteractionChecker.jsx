@@ -1,7 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import api from '../utils/api';
 import AIDisclaimer from '../components/AIDisclaimer';
-import { getSeverityLabel, getSeverityColor } from '../utils/formatters';
+import { getSeverityLabel } from '../utils/formatters';
 
 const Icons = {
   flask: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M6 3h12"/><path d="M19 18a2 2 0 01-2 2H7a2 2 0 01-2-2V5h14v13z"/><path d="M9 3v17"/><path d="M15 3v17"/></svg>,
@@ -110,7 +110,7 @@ export default function InteractionChecker() {
                  {results.interactions?.length > 0 ? (
                    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                      {results.interactions.map((ix, i) => (
-                       <InteractionCard key={i} ix={ix} index={i} ai={aiExplanation[i]} onExplain={() => handleExplain(ix, i)} />
+                       <InteractionCard key={i} ix={ix} ai={aiExplanation[i]} onExplain={() => handleExplain(ix, i)} />
                      ))}
                    </div>
                  ) : (
@@ -192,7 +192,7 @@ export default function InteractionChecker() {
   );
 }
 
-function InteractionCard({ ix, index, ai, onExplain }) {
+function InteractionCard({ ix, ai, onExplain }) {
   const sev = ix.severity === 'major' || ix.severity === 'contraindicated' ? 'danger' : ix.severity === 'moderate' ? 'warn' : 'info';
   
   return (

@@ -29,6 +29,7 @@ import structlog
 from rapidfuzz import fuzz
 
 from config import get_settings
+from services.pharma_identity import normalize_text
 
 logger = structlog.get_logger()
 
@@ -67,6 +68,13 @@ class RegulatorAlert:
     source: str = "CDSCO"
     source_url: str = CDSCO_ALERTS_URL
     dataset: str = "regulator"  # "SAMPLE" for synthetic fixtures
+    source_revision: str | None = None
+    publication_date: str | None = None
+    review_status: str = "unknown"
+    publication_status: str = "unknown"
+    manufacturer_confirmed: bool = False
+    strength: str = ""
+    dosage_form: str = ""
 
     @classmethod
     def from_dict(cls, d: dict[str, Any]) -> RegulatorAlert:
@@ -91,6 +99,13 @@ class RegulatorAlert:
             source=str(d.get("source", "CDSCO") or "CDSCO"),
             source_url=str(d.get("source_url", CDSCO_ALERTS_URL) or CDSCO_ALERTS_URL),
             dataset=str(d.get("dataset", "regulator") or "regulator"),
+            source_revision=d.get("source_revision"),
+            publication_date=d.get("publication_date"),
+            review_status=str(d.get("review_status", "unknown")),
+            publication_status=str(d.get("publication_status", "unknown")),
+            manufacturer_confirmed=d.get("manufacturer_confirmed") is True,
+            strength=str(d.get("strength", "") or ""),
+            dosage_form=str(d.get("dosage_form", "") or ""),
         )
 
 
@@ -99,6 +114,7 @@ class AlertIndex:
     alerts: list[RegulatorAlert] = field(default_factory=list)
     loaded_from: str | None = None
     loaded_at: str | None = None
+    loaded_mtime_ns: int | None = None
     _by_batch: dict[str, list[RegulatorAlert]] = field(default_factory=dict, repr=False)
     _by_folded: dict[str, list[RegulatorAlert]] = field(default_factory=dict, repr=False)
 
@@ -120,13 +136,17 @@ class AlertIndex:
             "earliest_month": months[0] if months else None,
             "latest_month": months[-1] if months else None,
             "datasets": datasets,
-            "is_sample_data": "SAMPLE" in datasets,
+            "is_sample_data": any(str(dataset).casefold() in {"sample", "synthetic"} for dataset in datasets),
             "loaded_from": self.loaded_from,
             "loaded_at": self.loaded_at,
             "source_url": CDSCO_ALERTS_URL,
+            "complete": False,
+            "current": False,
+            "limitations": "Loaded alerts do not establish complete or current regulator coverage.",
         }
 
-    def match(self, batch_number: str | None, product_name: str | None = None, generic_name: str | None = None) -> dict[str, Any]:
+    def match(self, batch_number: str | None, product_name: str | None = None, generic_name: str | None = None,
+              manufacturer: str | None = None, strength: str | None = None, dosage_form: str | None = None) -> dict[str, Any]:
         cov = self.coverage()
         key = normalise_batch(batch_number)
         if not key:
@@ -139,9 +159,21 @@ class AlertIndex:
         seen: set[int] = set()
 
         def product_agrees(alert: RegulatorAlert) -> tuple[bool, int]:
-            target = _norm_name(alert.product_name)
-            best = max((fuzz.token_set_ratio(n, target) for n in names), default=0)
-            return best >= 80, int(best)
+            target = normalize_text(alert.product_name)
+            best = max((fuzz.ratio(n, target) for n in names), default=0)
+            identity = bool(target and target in names)
+            manufacturer_agrees = bool(manufacturer and alert.manufacturer and alert.manufacturer_confirmed
+                                       and normalize_text(manufacturer) == normalize_text(alert.manufacturer))
+            if alert.strength and strength:
+                from services.pharma_identity import normalize_strength
+                identity = identity and normalize_strength(strength) == normalize_strength(alert.strength)
+            elif alert.strength or strength:
+                identity = False
+            if alert.dosage_form and dosage_form:
+                identity = identity and normalize_text(dosage_form) == normalize_text(alert.dosage_form)
+            elif alert.dosage_form or dosage_form:
+                identity = False
+            return identity and manufacturer_agrees, int(best)
 
         for alert in self._by_batch.get(key, []):
             seen.add(id(alert))
@@ -151,7 +183,11 @@ class AlertIndex:
             if id(alert) not in seen:
                 matches.append(self._as_match(alert, "possible_variant", product_agrees(alert)[1]))
 
-        exact = [m for m in matches if m["match_type"] == "exact"]
+        exact = [m for m in matches if m["match_type"] == "exact" and m["dataset"] == "regulator"
+                 and m["review_status"] == "reviewed" and m["publication_status"] == "published"
+                 and m["source_revision"]]
+        for match in matches:
+            match["eligible"] = match in exact
         status = "match" if exact else ("review" if matches else "no_match")
         return {
             "status": status,
@@ -195,6 +231,7 @@ def load_index(path: str | Path | None = None, records: list[dict[str, Any]] | N
     global _index
     raw: list[dict[str, Any]] = []
     source = None
+    loaded_mtime_ns = None
     if records is not None:
         raw, source = records, "inline"
     else:
@@ -202,9 +239,14 @@ def load_index(path: str | Path | None = None, records: list[dict[str, Any]] | N
         if path:
             p = Path(path)
             try:
-                raw = json.loads(p.read_text(encoding="utf-8"))
+                if p.suffix in {".sqlite", ".db"}:
+                    from services.regulatory_snapshot import published_alerts
+                    raw = published_alerts(p)
+                else:
+                    raw = json.loads(p.read_text(encoding="utf-8"))
                 source = str(p)
-            except (OSError, json.JSONDecodeError) as exc:
+                loaded_mtime_ns = p.stat().st_mtime_ns
+            except (OSError, json.JSONDecodeError, ValueError) as exc:
                 logger.error("batch_alerts_load_failed", path=str(p), error=str(exc))
     alerts: list[RegulatorAlert] = []
     for i, row in enumerate(raw):
@@ -212,9 +254,17 @@ def load_index(path: str | Path | None = None, records: list[dict[str, Any]] | N
             alerts.append(RegulatorAlert.from_dict(row))
         except (ValueError, TypeError) as exc:
             logger.warning("batch_alert_row_rejected", row=i, error=str(exc))
-    _index = AlertIndex(alerts=alerts, loaded_from=source, loaded_at=datetime.now(timezone.utc).isoformat()).build()
+    _index = AlertIndex(alerts=alerts, loaded_from=source, loaded_at=datetime.now(timezone.utc).isoformat(),
+                        loaded_mtime_ns=loaded_mtime_ns).build()
     return _index
 
 
 def get_index() -> AlertIndex:
+    configured = get_settings().batch_alerts_data_path
+    if configured and Path(configured).suffix in {".sqlite", ".db"}:
+        try:
+            if _index is None or _index.loaded_from != configured or Path(configured).stat().st_mtime_ns != _index.loaded_mtime_ns:
+                return load_index(configured)
+        except OSError:
+            return load_index(configured)
     return _index if _index is not None else load_index()

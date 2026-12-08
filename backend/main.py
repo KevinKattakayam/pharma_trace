@@ -35,10 +35,12 @@ from routers.clinic import router as clinic_router
 from routers.doctors import router as doctors_router
 from routers.drugs import router as drugs_router
 from routers.interactions import router as interactions_router
+from routers.investigation import router as investigation_router
 from routers.pharmacies import router as pharmacies_router
 from routers.prescription import router as prescription_router
 from routers.push import router as push_router
 from routers.pvpi import router as pvpi_router
+from routers.regulatory_admin import router as regulatory_admin_router
 from routers.reports import router as reports_router
 from routers.safety_cases import router as safety_cases_router
 from routers.safety_intel import router as safety_intel_router
@@ -190,6 +192,9 @@ class SecurityHeadersMiddleware:
             await self.app(scope, receive, send)
             return
         is_docs = str(scope.get("path", "")).startswith(("/api/docs", "/api/redoc", "/openapi.json"))
+        private_path = str(scope.get("path", "")).startswith((
+            "/api/v1/verify", "/api/v1/investigation", "/api/v1/regulatory/admin", "/api/v1/auth",
+        ))
 
         async def send_wrapper(message: Message) -> None:
             if message["type"] == "http.response.start":
@@ -197,6 +202,8 @@ class SecurityHeadersMiddleware:
                 for k, v in SECURITY_HEADERS.items():
                     if not (is_docs and k == "Content-Security-Policy"):
                         h.setdefault(k, v)
+                if private_path or b"authorization" in {name for name, _ in scope.get("headers", [])}:
+                    h["Cache-Control"] = "no-store"
                 if settings.is_strict:
                     h.setdefault("Strict-Transport-Security", "max-age=63072000; includeSubDomains")
             await send(message)
@@ -234,6 +241,7 @@ for r in (
     verify_router, interactions_router, drugs_router, reports_router, pharmacies_router, caregiver_router,
     voice_router, cabinet_router, prescription_router, push_router, clinic_router, audit_export_router,
     pvpi_router, doctors_router, safety_cases_router, safety_intel_router,
+    regulatory_admin_router, investigation_router,
 ):
     app.include_router(r, prefix="/api/v1")
 

@@ -116,7 +116,8 @@ def test_cloned_qr_flagged_via_printed_label(client, offline_externals):
 def test_batch_alert_from_qr(client, offline_externals):
     qr = "U1|Paracetamol Tablets IP 500 mg|Generic|Example|SMPL-T2401|01/2025|12/2027|L"
     r = client.post(f"{V}/verify/barcode", json={"barcode": qr}).json()
-    assert "batch_alert" in r["verdict_reasons"] and r["batch_alerts"]["coverage"]["is_sample_data"]
+    assert "batch_alert" not in r["verdict_reasons"] and r["batch_alerts"]["coverage"]["is_sample_data"]
+    assert r["assessment"]["regulatory_alert"] == "unavailable"
 
 
 def test_audit_failure_is_reported_not_faked(client, offline_externals, monkeypatch):
@@ -285,6 +286,6 @@ def test_feature_flag_disables_endpoint(client, monkeypatch):
 
 
 def test_safety_intel_endpoints(client):
-    assert client.get(f"{V}/safety/batch-alerts", params={"batch": "SMPL-T2401", "product": "Paracetamol"}).json()["status"] == "match"
+    assert client.get(f"{V}/safety/batch-alerts", params={"batch": "SMPL-T2401", "product": "Paracetamol"}).json()["status"] == "review"
     assert client.get(f"{V}/safety/batch-alerts/coverage").json()["is_sample_data"] is True
     assert client.post(f"{V}/safety/pack-check", json={}).status_code == 422

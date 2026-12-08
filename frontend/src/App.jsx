@@ -1,9 +1,10 @@
-import React, { Suspense, lazy, useEffect } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Routes, Route } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import VoiceInterface from './components/VoiceInterface';
 import LowBandwidth from './components/LowBandwidth';
 import { initOfflineCache } from './utils/cache';
+import { getToken } from './utils/session';
 
 const Home = lazy(() => import('./pages/Home'));
 const ScanPage = lazy(() => import('./pages/ScanPage'));
@@ -23,6 +24,9 @@ const AdverseEventReport = lazy(() => import('./pages/AdverseEventReport'));
 const SafetyCases = lazy(() => import('./pages/SafetyCases'));
 const PackCheck = lazy(() => import('./pages/PackCheck'));
 const PriceCheck = lazy(() => import('./pages/PriceCheck'));
+const InvestigationPage = lazy(() => import('./pages/InvestigationPage'));
+const OfflineStatus = lazy(() => import('./pages/OfflineStatus'));
+const RegulatoryReview = lazy(() => import('./pages/RegulatoryReview'));
 
 function LoadingFallback() {
   return (
@@ -63,26 +67,21 @@ class AppErrorBoundary extends React.Component {
 }
 
 const ProtectedRoute = ({ children }) => {
-  const token = localStorage.getItem('pharmatrace_token');
-  let isExpired = true;
-  if (token) {
-    try {
-      const base64Url = token.split('.')[1];
-      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-      const payload = JSON.parse(window.atob(base64));
-      if (payload && payload.exp && payload.exp * 1000 > Date.now()) {
-        isExpired = false;
-      }
-    } catch (e) {
-      isExpired = true;
-    }
-  }
-
-  if (!token || isExpired) {
-    localStorage.removeItem('pharmatrace_token');
-    return <Navigate to="/" replace state={{ sessionExpired: true }} />;
-  }
-  return children;
+  const [state, setState] = useState('loading');
+  useEffect(() => {
+    let active = true;
+    getToken().then(token => {
+      let valid = false;
+      if (token) try {
+        const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+        valid = JSON.parse(window.atob(base64)).exp * 1000 > Date.now();
+      } catch { valid = false; }
+      if (active) setState(valid ? 'authorized' : 'unauthorized');
+    }).catch(() => { if (active) setState('unauthorized'); });
+    return () => { active = false; };
+  }, []);
+  if (state === 'loading') return <LoadingFallback />;
+  return state === 'authorized' ? children : <Navigate to="/" replace state={{ sessionExpired: true }} />;
 };
 
 export default function App() {
@@ -105,6 +104,10 @@ export default function App() {
               <Route path="/map" element={<MapView />} />
               <Route path="/dashboard" element={<ProtectedRoute><CaregiverDashboard /></ProtectedRoute>} />
               <Route path="/batch" element={<BatchVerification />} />
+              <Route path="/investigation" element={<ProtectedRoute><InvestigationPage /></ProtectedRoute>} />
+              <Route path="/investigation/:runId" element={<ProtectedRoute><InvestigationPage /></ProtectedRoute>} />
+              <Route path="/offline" element={<ProtectedRoute><OfflineStatus /></ProtectedRoute>} />
+              <Route path="/regulatory-review" element={<ProtectedRoute><RegulatoryReview /></ProtectedRoute>} />
               <Route path="/report" element={<ReportForm />} />
               <Route path="/api-docs" element={<ApiDocs />} />
               <Route path="/generics" element={<GenericFinder />} />
@@ -112,7 +115,7 @@ export default function App() {
               <Route path="/side-effects" element={<SideEffectsPage />} />
               <Route path="/cabinet" element={<ProtectedRoute><CabinetPage /></ProtectedRoute>} />
               <Route path="/prescription" element={<PrescriptionSummary />} />
-              <Route path="/clinic" element={<ProtectedRoute><ClinicDashboard /></ProtectedRoute>} />
+              <Route path="/clinic" element={<ClinicDashboard />} />
               <Route path="/adverse-event" element={<AdverseEventReport />} />
               <Route path="/safety-cases" element={<ProtectedRoute><SafetyCases /></ProtectedRoute>} />
             </Routes>

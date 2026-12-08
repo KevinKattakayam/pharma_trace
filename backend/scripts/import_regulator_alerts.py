@@ -53,7 +53,7 @@ def main() -> int:
                 problem = review_problem(row)
                 if problem:
                     raise ValueError(problem)
-                keep.append(asdict(RegulatorAlert.from_dict({**row, "dataset": "regulator"})))
+                keep.append(asdict(RegulatorAlert.from_dict({**row, "dataset": "regulator", "review_status": "reviewed"})))
             except (ValueError, TypeError) as exc:
                 rejected.append((line, str(exc)))
     seen = {(r["batch_number"], r["product_name"], r["alert_month"]) for r in existing}

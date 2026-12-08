@@ -1,0 +1,638 @@
+{
+  "version": "synthetic-acquisition-v1-2026-12-08",
+  "dataset": "synthetic deterministic scenario simulation",
+  "development_cases": [
+    "dev_strength",
+    "dev_external"
+  ],
+  "frozen_cases": 8,
+  "cost_model": "one targeted image action = 1; external wait = 0; maximum 3 actions",
+  "real_user_sessions": 0,
+  "policies": {
+    "A0_fixed": {
+      "summary": {
+        "cases": 8,
+        "correct_resolution_coverage": 0.5,
+        "recall_resolvable": 0.667,
+        "false_automatic_merges": 0,
+        "abstention_rate": 0.5,
+        "mean_actions": 2.625,
+        "median_actions": 3.0,
+        "redundant_requests": 15,
+        "unnecessary_recaptures": 0,
+        "external_blockers_identified": 0,
+        "completion_rate": 0.5,
+        "total_cost_units": 21,
+        "mean_runtime_ms": 0.023
+      },
+      "rows": [
+        {
+          "case": "strength_only",
+          "resolved": true,
+          "actions": [
+            "capture_batch_expiry_region",
+            "capture_manufacturer_panel",
+            "capture_strength_panel"
+          ],
+          "redundant": 2,
+          "external_identified": false,
+          "cost": 3,
+          "latency_ms": 0.098
+        },
+        {
+          "case": "manufacturer_only",
+          "resolved": true,
+          "actions": [
+            "capture_batch_expiry_region",
+            "capture_manufacturer_panel"
+          ],
+          "redundant": 1,
+          "external_identified": false,
+          "cost": 2,
+          "latency_ms": 0.017
+        },
+        {
+          "case": "release_only",
+          "resolved": false,
+          "actions": [
+            "capture_batch_expiry_region",
+            "capture_manufacturer_panel",
+            "capture_strength_panel"
+          ],
+          "redundant": 3,
+          "external_identified": false,
+          "cost": 3,
+          "latency_ms": 0.012
+        },
+        {
+          "case": "form_only",
+          "resolved": false,
+          "actions": [
+            "capture_batch_expiry_region",
+            "capture_manufacturer_panel",
+            "capture_strength_panel"
+          ],
+          "redundant": 3,
+          "external_identified": false,
+          "cost": 3,
+          "latency_ms": 0.01
+        },
+        {
+          "case": "two_fields",
+          "resolved": true,
+          "actions": [
+            "capture_batch_expiry_region",
+            "capture_manufacturer_panel",
+            "capture_strength_panel"
+          ],
+          "redundant": 1,
+          "external_identified": false,
+          "cost": 3,
+          "latency_ms": 0.011
+        },
+        {
+          "case": "uncertain_batch_conflict",
+          "resolved": true,
+          "actions": [
+            "capture_batch_expiry_region"
+          ],
+          "redundant": 0,
+          "external_identified": false,
+          "cost": 1,
+          "latency_ms": 0.016
+        },
+        {
+          "case": "external_regulator",
+          "resolved": false,
+          "actions": [
+            "capture_batch_expiry_region",
+            "capture_manufacturer_panel",
+            "capture_strength_panel"
+          ],
+          "redundant": 3,
+          "external_identified": false,
+          "cost": 3,
+          "latency_ms": 0.008
+        },
+        {
+          "case": "unsuccessful_recapture",
+          "resolved": false,
+          "actions": [
+            "capture_batch_expiry_region",
+            "capture_manufacturer_panel",
+            "capture_strength_panel"
+          ],
+          "redundant": 2,
+          "external_identified": false,
+          "cost": 3,
+          "latency_ms": 0.011
+        }
+      ]
+    },
+    "A1_missing_fields": {
+      "summary": {
+        "cases": 8,
+        "correct_resolution_coverage": 0.0,
+        "recall_resolvable": 0.0,
+        "false_automatic_merges": 0,
+        "abstention_rate": 1.0,
+        "mean_actions": 0,
+        "median_actions": 0.0,
+        "redundant_requests": 0,
+        "unnecessary_recaptures": 0,
+        "external_blockers_identified": 0,
+        "completion_rate": 0.0,
+        "total_cost_units": 0,
+        "mean_runtime_ms": 0.027
+      },
+      "rows": [
+        {
+          "case": "strength_only",
+          "resolved": false,
+          "actions": [],
+          "redundant": 0,
+          "external_identified": false,
+          "cost": 0,
+          "latency_ms": 0.058
+        },
+        {
+          "case": "manufacturer_only",
+          "resolved": false,
+          "actions": [],
+          "redundant": 0,
+          "external_identified": false,
+          "cost": 0,
+          "latency_ms": 0.026
+        },
+        {
+          "case": "release_only",
+          "resolved": false,
+          "actions": [],
+          "redundant": 0,
+          "external_identified": false,
+          "cost": 0,
+          "latency_ms": 0.02
+        },
+        {
+          "case": "form_only",
+          "resolved": false,
+          "actions": [],
+          "redundant": 0,
+          "external_identified": false,
+          "cost": 0,
+          "latency_ms": 0.017
+        },
+        {
+          "case": "two_fields",
+          "resolved": false,
+          "actions": [],
+          "redundant": 0,
+          "external_identified": false,
+          "cost": 0,
+          "latency_ms": 0.018
+        },
+        {
+          "case": "uncertain_batch_conflict",
+          "resolved": false,
+          "actions": [],
+          "redundant": 0,
+          "external_identified": false,
+          "cost": 0,
+          "latency_ms": 0.044
+        },
+        {
+          "case": "external_regulator",
+          "resolved": false,
+          "actions": [],
+          "redundant": 0,
+          "external_identified": false,
+          "cost": 0,
+          "latency_ms": 0.016
+        },
+        {
+          "case": "unsuccessful_recapture",
+          "resolved": false,
+          "actions": [],
+          "redundant": 0,
+          "external_identified": false,
+          "cost": 0,
+          "latency_ms": 0.016
+        }
+      ]
+    },
+    "A2_adaptive": {
+      "summary": {
+        "cases": 8,
+        "correct_resolution_coverage": 0.75,
+        "recall_resolvable": 1.0,
+        "false_automatic_merges": 0,
+        "abstention_rate": 0.25,
+        "mean_actions": 1.125,
+        "median_actions": 1.0,
+        "redundant_requests": 1,
+        "unnecessary_recaptures": 1,
+        "external_blockers_identified": 1,
+        "completion_rate": 0.75,
+        "total_cost_units": 9,
+        "mean_runtime_ms": 0.065
+      },
+      "rows": [
+        {
+          "case": "strength_only",
+          "resolved": true,
+          "actions": [
+            "capture_strength_panel"
+          ],
+          "redundant": 0,
+          "external_identified": false,
+          "cost": 1,
+          "latency_ms": 0.074
+        },
+        {
+          "case": "manufacturer_only",
+          "resolved": true,
+          "actions": [
+            "capture_manufacturer_panel"
+          ],
+          "redundant": 0,
+          "external_identified": false,
+          "cost": 1,
+          "latency_ms": 0.049
+        },
+        {
+          "case": "release_only",
+          "resolved": true,
+          "actions": [
+            "capture_formulation_panel"
+          ],
+          "redundant": 0,
+          "external_identified": false,
+          "cost": 1,
+          "latency_ms": 0.047
+        },
+        {
+          "case": "form_only",
+          "resolved": true,
+          "actions": [
+            "capture_formulation_panel"
+          ],
+          "redundant": 0,
+          "external_identified": false,
+          "cost": 1,
+          "latency_ms": 0.053
+        },
+        {
+          "case": "two_fields",
+          "resolved": true,
+          "actions": [
+            "capture_manufacturer_panel",
+            "capture_strength_panel"
+          ],
+          "redundant": 0,
+          "external_identified": false,
+          "cost": 2,
+          "latency_ms": 0.12
+        },
+        {
+          "case": "uncertain_batch_conflict",
+          "resolved": true,
+          "actions": [
+            "capture_batch_expiry_region"
+          ],
+          "redundant": 0,
+          "external_identified": false,
+          "cost": 1,
+          "latency_ms": 0.057
+        },
+        {
+          "case": "external_regulator",
+          "resolved": false,
+          "actions": [],
+          "redundant": 0,
+          "external_identified": true,
+          "cost": 0,
+          "latency_ms": 0.034
+        },
+        {
+          "case": "unsuccessful_recapture",
+          "resolved": false,
+          "actions": [
+            "capture_strength_panel",
+            "capture_strength_panel"
+          ],
+          "redundant": 1,
+          "external_identified": false,
+          "cost": 2,
+          "latency_ms": 0.085
+        }
+      ]
+    },
+    "A2_no_candidate_ranking": {
+      "summary": {
+        "cases": 8,
+        "correct_resolution_coverage": 0.125,
+        "recall_resolvable": 0.167,
+        "false_automatic_merges": 0,
+        "abstention_rate": 0.875,
+        "mean_actions": 0.125,
+        "median_actions": 0.0,
+        "redundant_requests": 0,
+        "unnecessary_recaptures": 0,
+        "external_blockers_identified": 1,
+        "completion_rate": 0.125,
+        "total_cost_units": 1,
+        "mean_runtime_ms": 0.038
+      },
+      "rows": [
+        {
+          "case": "strength_only",
+          "resolved": false,
+          "actions": [],
+          "redundant": 0,
+          "external_identified": false,
+          "cost": 0,
+          "latency_ms": 0.037
+        },
+        {
+          "case": "manufacturer_only",
+          "resolved": false,
+          "actions": [],
+          "redundant": 0,
+          "external_identified": false,
+          "cost": 0,
+          "latency_ms": 0.035
+        },
+        {
+          "case": "release_only",
+          "resolved": false,
+          "actions": [],
+          "redundant": 0,
+          "external_identified": false,
+          "cost": 0,
+          "latency_ms": 0.027
+        },
+        {
+          "case": "form_only",
+          "resolved": false,
+          "actions": [],
+          "redundant": 0,
+          "external_identified": false,
+          "cost": 0,
+          "latency_ms": 0.025
+        },
+        {
+          "case": "two_fields",
+          "resolved": false,
+          "actions": [],
+          "redundant": 0,
+          "external_identified": false,
+          "cost": 0,
+          "latency_ms": 0.024
+        },
+        {
+          "case": "uncertain_batch_conflict",
+          "resolved": true,
+          "actions": [
+            "capture_batch_expiry_region"
+          ],
+          "redundant": 0,
+          "external_identified": false,
+          "cost": 1,
+          "latency_ms": 0.048
+        },
+        {
+          "case": "external_regulator",
+          "resolved": false,
+          "actions": [],
+          "redundant": 0,
+          "external_identified": true,
+          "cost": 0,
+          "latency_ms": 0.077
+        },
+        {
+          "case": "unsuccessful_recapture",
+          "resolved": false,
+          "actions": [],
+          "redundant": 0,
+          "external_identified": false,
+          "cost": 0,
+          "latency_ms": 0.028
+        }
+      ]
+    },
+    "A2_no_contradiction": {
+      "summary": {
+        "cases": 8,
+        "correct_resolution_coverage": 0.625,
+        "recall_resolvable": 0.833,
+        "false_automatic_merges": 0,
+        "abstention_rate": 0.375,
+        "mean_actions": 1,
+        "median_actions": 1.0,
+        "redundant_requests": 1,
+        "unnecessary_recaptures": 1,
+        "external_blockers_identified": 1,
+        "completion_rate": 0.625,
+        "total_cost_units": 8,
+        "mean_runtime_ms": 0.044
+      },
+      "rows": [
+        {
+          "case": "strength_only",
+          "resolved": true,
+          "actions": [
+            "capture_strength_panel"
+          ],
+          "redundant": 0,
+          "external_identified": false,
+          "cost": 1,
+          "latency_ms": 0.044
+        },
+        {
+          "case": "manufacturer_only",
+          "resolved": true,
+          "actions": [
+            "capture_manufacturer_panel"
+          ],
+          "redundant": 0,
+          "external_identified": false,
+          "cost": 1,
+          "latency_ms": 0.038
+        },
+        {
+          "case": "release_only",
+          "resolved": true,
+          "actions": [
+            "capture_formulation_panel"
+          ],
+          "redundant": 0,
+          "external_identified": false,
+          "cost": 1,
+          "latency_ms": 0.035
+        },
+        {
+          "case": "form_only",
+          "resolved": true,
+          "actions": [
+            "capture_formulation_panel"
+          ],
+          "redundant": 0,
+          "external_identified": false,
+          "cost": 1,
+          "latency_ms": 0.032
+        },
+        {
+          "case": "two_fields",
+          "resolved": true,
+          "actions": [
+            "capture_manufacturer_panel",
+            "capture_strength_panel"
+          ],
+          "redundant": 0,
+          "external_identified": false,
+          "cost": 2,
+          "latency_ms": 0.07
+        },
+        {
+          "case": "uncertain_batch_conflict",
+          "resolved": false,
+          "actions": [],
+          "redundant": 0,
+          "external_identified": false,
+          "cost": 0,
+          "latency_ms": 0.029
+        },
+        {
+          "case": "external_regulator",
+          "resolved": false,
+          "actions": [],
+          "redundant": 0,
+          "external_identified": true,
+          "cost": 0,
+          "latency_ms": 0.03
+        },
+        {
+          "case": "unsuccessful_recapture",
+          "resolved": false,
+          "actions": [
+            "capture_strength_panel",
+            "capture_strength_panel"
+          ],
+          "redundant": 1,
+          "external_identified": false,
+          "cost": 2,
+          "latency_ms": 0.077
+        }
+      ]
+    },
+    "A2_no_redundancy": {
+      "summary": {
+        "cases": 8,
+        "correct_resolution_coverage": 0.625,
+        "recall_resolvable": 0.833,
+        "false_automatic_merges": 0,
+        "abstention_rate": 0.375,
+        "mean_actions": 1.375,
+        "median_actions": 1.0,
+        "redundant_requests": 4,
+        "unnecessary_recaptures": 4,
+        "external_blockers_identified": 1,
+        "completion_rate": 0.625,
+        "total_cost_units": 11,
+        "mean_runtime_ms": 0.052
+      },
+      "rows": [
+        {
+          "case": "strength_only",
+          "resolved": true,
+          "actions": [
+            "capture_strength_panel"
+          ],
+          "redundant": 0,
+          "external_identified": false,
+          "cost": 1,
+          "latency_ms": 0.041
+        },
+        {
+          "case": "manufacturer_only",
+          "resolved": true,
+          "actions": [
+            "capture_manufacturer_panel"
+          ],
+          "redundant": 0,
+          "external_identified": false,
+          "cost": 1,
+          "latency_ms": 0.035
+        },
+        {
+          "case": "release_only",
+          "resolved": true,
+          "actions": [
+            "capture_formulation_panel"
+          ],
+          "redundant": 0,
+          "external_identified": false,
+          "cost": 1,
+          "latency_ms": 0.034
+        },
+        {
+          "case": "form_only",
+          "resolved": true,
+          "actions": [
+            "capture_formulation_panel"
+          ],
+          "redundant": 0,
+          "external_identified": false,
+          "cost": 1,
+          "latency_ms": 0.036
+        },
+        {
+          "case": "two_fields",
+          "resolved": false,
+          "actions": [
+            "capture_manufacturer_panel",
+            "capture_manufacturer_panel",
+            "capture_manufacturer_panel"
+          ],
+          "redundant": 2,
+          "external_identified": false,
+          "cost": 3,
+          "latency_ms": 0.101
+        },
+        {
+          "case": "uncertain_batch_conflict",
+          "resolved": true,
+          "actions": [
+            "capture_batch_expiry_region"
+          ],
+          "redundant": 0,
+          "external_identified": false,
+          "cost": 1,
+          "latency_ms": 0.045
+        },
+        {
+          "case": "external_regulator",
+          "resolved": false,
+          "actions": [],
+          "redundant": 0,
+          "external_identified": true,
+          "cost": 0,
+          "latency_ms": 0.03
+        },
+        {
+          "case": "unsuccessful_recapture",
+          "resolved": false,
+          "actions": [
+            "capture_strength_panel",
+            "capture_strength_panel",
+            "capture_strength_panel"
+          ],
+          "redundant": 2,
+          "external_identified": false,
+          "cost": 3,
+          "latency_ms": 0.097
+        }
+      ]
+    }
+  }
+}

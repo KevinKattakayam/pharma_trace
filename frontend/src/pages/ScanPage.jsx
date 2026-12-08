@@ -1,48 +1,14 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback } from 'react';
 import Scanner from '../components/Scanner';
 import DrugResult from '../components/DrugResult';
+import GuidedEvidence from '../components/GuidedEvidence';
 import api from '../utils/api';
-import { getSyncQueue, updateSyncQueueRetry } from '../utils/sync-queue';
 
 export default function ScanPage() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
-  const [failedSyncs, setFailedSyncs] = useState([]);
-
-  useEffect(() => {
-    const checkSyncQueue = async () => {
-       try {
-         const queue = await getSyncQueue();
-         // Find items older than 7 days or max retries
-         const now = Date.now();
-         const failed = queue.filter(item => 
-            item.retry_count >= 5 || (now - item.created_at > 7 * 24 * 60 * 60 * 1000)
-         );
-         setFailedSyncs(failed);
-       } catch {
-         /* optional enhancement unavailable on this device; continue without it */
-       }
-    };
-    checkSyncQueue();
-    
-    const bc = new BroadcastChannel('sync-updates');
-    bc.onmessage = (event) => {
-       if (event.data && event.data.type === 'OUTBOX_UPDATE') {
-           checkSyncQueue();
-       }
-    };
-    
-    return () => bc.close();
-  }, []);
-
-  const handleRetrySync = async (id) => {
-     await updateSyncQueueRetry(id, 0);
-     if ('serviceWorker' in navigator && 'sync' in ServiceWorkerRegistration.prototype) {
-        navigator.serviceWorker.ready.then(reg => reg.sync.register('process-outbox'));
-     }
-     setFailedSyncs(prev => prev.filter(item => item.id !== id));
-  };
+  const [scanCode, setScanCode] = useState(null);
 
   const performCrossCheck = async (res) => {
     if (!res) return res;
@@ -59,16 +25,18 @@ export default function ScanPage() {
     }
   };
 
-  const handleBarcodeScan = useCallback(async (imageData) => {
+  const handleBarcodeScan = useCallback(async (barcode) => {
+    setScanCode(barcode);
     setLoading(true); setError(null);
     try {
-      const res = await api.verifyImage(imageData);
+      const res = await api.verifyBarcode(barcode);
       setResult(await performCrossCheck(res));
     } catch (err) { setError(err.message); }
     finally { setLoading(false); }
   }, []);
 
   const handleImageCapture = useCallback(async (imageData) => {
+    setScanCode(null);
     setLoading(true); setError(null);
     try {
       const res = await api.verifyImage(imageData);
@@ -78,6 +46,7 @@ export default function ScanPage() {
   }, []);
 
   const handleManualEntry = useCallback(async (barcode) => {
+    setScanCode(barcode);
     setLoading(true); setError(null);
     try {
       const res = await api.verifyBarcode(barcode);
@@ -86,36 +55,41 @@ export default function ScanPage() {
     finally { setLoading(false); }
   }, []);
 
-  const handleCachedResult = async (res) => {
+  const handleCachedResult = async (res, capturedCode = null) => {
+    setScanCode(capturedCode);
     setResult(await performCrossCheck(res));
+  };
+
+  const handleEvidenceContinuation = async ({ image, extractedText, actionId }) => {
+    const saved = await api.continueEvidence(result.evidence_reference, image, extractedText, actionId);
+    setResult(previous => ({ ...previous, verification_id: saved.id, evidence_reference: saved.id,
+      evidence_persistence: 'recorded', assessment: saved.assessment,
+      evidence_decision: saved.decision, identity_resolution: saved.context?.identity_resolution,
+      image_quality: saved.context?.image_quality, recovery_plan: saved.context?.recovery_plan,
+      decision_parent_id: saved.parent_run_id, verdict: 'unknown' }));
   };
 
   const handleRecheckLive = async () => {
     if (!result) return;
     setLoading(true); setError(null);
     try {
-      const liveResRaw = await api.verifyBarcode(result.brand_name || result.generic_name);
+      if (!scanCode) return;
+      const liveResRaw = await api.verifyBarcode(scanCode);
       const liveRes = await performCrossCheck(liveResRaw);
       
       let conflictText = null;
-      if (liveRes.verdict !== result.verdict) {
-          conflictText = `Local cache indicated ${result.verdict.toUpperCase()}, but live FDA check returned ${liveRes.verdict.toUpperCase()}. Do not use.`;
-      } else if (Math.abs(liveRes.confidence - result.confidence) > 5) {
-          conflictText = `Live confidence score is ${liveRes.confidence}% vs cached ${result.confidence}%. Updated information available.`;
-      } else if (liveRes.has_recall !== result.has_recall) {
-          conflictText = `New recall status detected in live database. Please review updated evidence.`;
-      } else if ((liveRes.evidence?.length || 0) !== (result.evidence?.length || 0)) {
-          conflictText = `New safety flags or clinical evidence detected in live database.`;
+      if (JSON.stringify(liveRes.assessment) !== JSON.stringify(result.assessment)) {
+          conflictText = 'The live result differs from the saved result. Review the updated evidence.';
       }
       
       if (conflictText) {
          setResult({
             ...liveRes,
             conflict_warning: {
-               cached_verdict: result.verdict.toUpperCase(),
-               live_verdict: liveRes.verdict.toUpperCase(),
+               cached_verdict: result.verdict,
+               live_verdict: liveRes.verdict,
                message: conflictText,
-               is_severe: liveRes.verdict !== result.verdict
+               is_severe: false
             }
          });
       } else {
@@ -145,16 +119,6 @@ export default function ScanPage() {
 
         {!result && !loading && (
           <div className="anim anim-d1">
-            {failedSyncs.length > 0 && (
-              <div style={{ maxWidth: 400, margin: '0 auto 1.5rem' }}>
-                {failedSyncs.map(fs => (
-                  <div key={fs.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--danger-bg)', color: 'var(--danger)', padding: '0.75rem 1rem', borderRadius: '8px', border: '1px solid rgba(239,68,68,.3)', marginBottom: '0.5rem', fontSize: '0.8125rem', fontWeight: 600 }}>
-                     <span>Failed to sync offline record</span>
-                     <button onClick={() => handleRetrySync(fs.id)} style={{ background: 'var(--danger)', color: 'white', border: 'none', padding: '0.25rem 0.5rem', borderRadius: '4px', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>Tap to retry</button>
-                  </div>
-                ))}
-              </div>
-            )}
             <Scanner
               onBarcodeScan={handleBarcodeScan}
               onImageCapture={handleImageCapture}
@@ -186,7 +150,8 @@ export default function ScanPage() {
 
         {result && !loading && !error && (
           <div className="anim">
-            <DrugResult data={result} onRecheck={handleRecheckLive} />
+            <DrugResult data={result} onRecheck={scanCode ? handleRecheckLive : null} />
+            <GuidedEvidence result={result} onContinue={handleEvidenceContinuation} />
             <div style={{ textAlign: 'center', marginTop: '1.5rem' }}>
               <button className="btn btn--secondary btn--lg" onClick={() => { setResult(null); setError(null); }} id="btn-scan-another">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M3 7V5a2 2 0 012-2h2"/><path d="M17 3h2a2 2 0 012 2v2"/><path d="M21 17v2a2 2 0 01-2 2h-2"/><path d="M7 21H5a2 2 0 01-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>

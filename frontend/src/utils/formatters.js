@@ -10,9 +10,9 @@ export function getConfidenceColor(value) {
 
 export function getVerdictLabel(verdict) {
   const labels = {
-    authentic: 'Verified Authentic',
+    authentic: 'Serialized identifier verified by issuer',
     suspicious: 'Suspicious — Verify Manually',
-    counterfeit: 'Likely Counterfeit',
+    counterfeit: 'Serialized identifier rejected',
     unknown: 'Unable to Verify'
   };
   return labels[verdict] || verdict;
@@ -20,7 +20,7 @@ export function getVerdictLabel(verdict) {
 
 export function getVerdictClass(verdict) {
   const classes = {
-    authentic: 'safe',
+    authentic: 'info',
     suspicious: 'warn',
     counterfeit: 'danger',
     unknown: 'info'

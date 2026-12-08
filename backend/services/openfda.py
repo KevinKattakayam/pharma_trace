@@ -31,7 +31,7 @@ from services.circuit_breaker import circuit_breaker
 
 
 @circuit_breaker(name="openfda", failure_threshold=3, recovery_timeout=30.0)
-async def lookup_by_ndc(ndc: str, api_key: str = "") -> Optional[dict]:
+async def lookup_by_ndc(ndc: str, api_key: str = "", *, report_miss: bool = False) -> Optional[dict]:
     """Look up a drug by NDC code via OpenFDA NDC endpoint."""
     ndc_canonical = normalize_ndc(ndc)
     ndc_clean = ndc.strip().replace("-", "")
@@ -59,8 +59,9 @@ async def lookup_by_ndc(ndc: str, api_key: str = "") -> Optional[dict]:
         search_terms.append(f"{inner[:5]}-{inner[5:8]}-{inner[8:]}")
         search_terms.append(f"{inner[:5]}-{inner[5:9]}-{inner[9:]}")
 
+    completed_miss = ndc_clean.isascii() and ndc_clean.isdigit()
     async with httpx.AsyncClient(timeout=15.0) as client:
-        for term in search_terms:
+        for term in dict.fromkeys(search_terms):
             try:
                 params = {"search": f'product_ndc:"{_esc(term)}" OR packaging.package_ndc:"{_esc(term)}"', "limit": 1}
                 if api_key:
@@ -73,9 +74,14 @@ async def lookup_by_ndc(ndc: str, api_key: str = "") -> Optional[dict]:
                         result = data["results"][0]
                         _ndc_cache[ndc_clean] = result
                         return result
+                completed_miss &= (
+                    resp.status_code == 404 and resp.json().get("error", {}).get("code") == "NOT_FOUND"
+                )
             except Exception:
-                continue
+                completed_miss = False
 
+    if report_miss and completed_miss:
+        return {"lookup_status": "not_found"}
     # Fallback: If not found by NDC number, try searching FDA drug labels by name
     return await lookup_by_name(ndc, api_key=api_key)
 

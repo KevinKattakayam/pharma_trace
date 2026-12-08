@@ -1,0 +1,839 @@
+{
+  "dataset": "frozen synthetic engineering challenges",
+  "case_count": 18,
+  "b1_scope": "baseline 1bb233e offline CDSCO fuzzy tier only; network cascade not evaluated",
+  "systems": {
+    "B0": {
+      "exact_accuracy": 0.389,
+      "correct_resolution_coverage": 0.333,
+      "automatic_resolution_rate": 0.889,
+      "abstention_rate": 0.111,
+      "false_automatic_merges": 10,
+      "precision": 0.375,
+      "recall": 0.462,
+      "top5_recall": null,
+      "total_latency_ms": 0.318,
+      "mean_latency_ms": 0.0177,
+      "cases": [
+        {
+          "case": "exact_identifier",
+          "expected": "A",
+          "predicted": "A"
+        },
+        {
+          "case": "exact_structured",
+          "expected": "A",
+          "predicted": "A"
+        },
+        {
+          "case": "different_strength",
+          "expected": "B",
+          "predicted": "A"
+        },
+        {
+          "case": "equivalent_units",
+          "expected": "A",
+          "predicted": "A"
+        },
+        {
+          "case": "injection_not_tablet",
+          "expected": "C",
+          "predicted": "A"
+        },
+        {
+          "case": "extended_release",
+          "expected": "D",
+          "predicted": "A"
+        },
+        {
+          "case": "similar_brand",
+          "expected": "E",
+          "predicted": "E"
+        },
+        {
+          "case": "combination_strength",
+          "expected": "F",
+          "predicted": "F"
+        },
+        {
+          "case": "combination_swapped",
+          "expected": "G",
+          "predicted": "F"
+        },
+        {
+          "case": "manufacturer_distinguishes",
+          "expected": "H",
+          "predicted": "A"
+        },
+        {
+          "case": "concentration",
+          "expected": "I",
+          "predicted": "I"
+        },
+        {
+          "case": "total_quantity",
+          "expected": "J",
+          "predicted": "I"
+        },
+        {
+          "case": "missing_strength",
+          "expected": null,
+          "predicted": "A"
+        },
+        {
+          "case": "missing_manufacturer",
+          "expected": null,
+          "predicted": "A"
+        },
+        {
+          "case": "ocr_degraded_name",
+          "expected": "A",
+          "predicted": null
+        },
+        {
+          "case": "conflicting_identifier",
+          "expected": null,
+          "predicted": "A"
+        },
+        {
+          "case": "unknown_product",
+          "expected": null,
+          "predicted": null
+        },
+        {
+          "case": "name_only",
+          "expected": null,
+          "predicted": "A"
+        }
+      ]
+    },
+    "B1_offline_tier": {
+      "exact_accuracy": 0.444,
+      "correct_resolution_coverage": 0.389,
+      "automatic_resolution_rate": 0.944,
+      "abstention_rate": 0.056,
+      "false_automatic_merges": 10,
+      "precision": 0.412,
+      "recall": 0.538,
+      "top5_recall": null,
+      "total_latency_ms": 0.181,
+      "mean_latency_ms": 0.01,
+      "cases": [
+        {
+          "case": "exact_identifier",
+          "expected": "A",
+          "predicted": "A"
+        },
+        {
+          "case": "exact_structured",
+          "expected": "A",
+          "predicted": "A"
+        },
+        {
+          "case": "different_strength",
+          "expected": "B",
+          "predicted": "A"
+        },
+        {
+          "case": "equivalent_units",
+          "expected": "A",
+          "predicted": "A"
+        },
+        {
+          "case": "injection_not_tablet",
+          "expected": "C",
+          "predicted": "A"
+        },
+        {
+          "case": "extended_release",
+          "expected": "D",
+          "predicted": "A"
+        },
+        {
+          "case": "similar_brand",
+          "expected": "E",
+          "predicted": "E"
+        },
+        {
+          "case": "combination_strength",
+          "expected": "F",
+          "predicted": "F"
+        },
+        {
+          "case": "combination_swapped",
+          "expected": "G",
+          "predicted": "F"
+        },
+        {
+          "case": "manufacturer_distinguishes",
+          "expected": "H",
+          "predicted": "A"
+        },
+        {
+          "case": "concentration",
+          "expected": "I",
+          "predicted": "I"
+        },
+        {
+          "case": "total_quantity",
+          "expected": "J",
+          "predicted": "I"
+        },
+        {
+          "case": "missing_strength",
+          "expected": null,
+          "predicted": "A"
+        },
+        {
+          "case": "missing_manufacturer",
+          "expected": null,
+          "predicted": "A"
+        },
+        {
+          "case": "ocr_degraded_name",
+          "expected": "A",
+          "predicted": "A"
+        },
+        {
+          "case": "conflicting_identifier",
+          "expected": null,
+          "predicted": "A"
+        },
+        {
+          "case": "unknown_product",
+          "expected": null,
+          "predicted": null
+        },
+        {
+          "case": "name_only",
+          "expected": null,
+          "predicted": "A"
+        }
+      ]
+    },
+    "P1": {
+      "exact_accuracy": 0.889,
+      "correct_resolution_coverage": 0.611,
+      "automatic_resolution_rate": 0.611,
+      "abstention_rate": 0.389,
+      "false_automatic_merges": 0,
+      "precision": 1.0,
+      "recall": 0.846,
+      "top5_recall": 1.0,
+      "total_latency_ms": 2.161,
+      "mean_latency_ms": 0.1201,
+      "cases": [
+        {
+          "case": "exact_identifier",
+          "expected": "A",
+          "predicted": "A"
+        },
+        {
+          "case": "exact_structured",
+          "expected": "A",
+          "predicted": "A"
+        },
+        {
+          "case": "different_strength",
+          "expected": "B",
+          "predicted": "B"
+        },
+        {
+          "case": "equivalent_units",
+          "expected": "A",
+          "predicted": "A"
+        },
+        {
+          "case": "injection_not_tablet",
+          "expected": "C",
+          "predicted": "C"
+        },
+        {
+          "case": "extended_release",
+          "expected": "D",
+          "predicted": "D"
+        },
+        {
+          "case": "similar_brand",
+          "expected": "E",
+          "predicted": "E"
+        },
+        {
+          "case": "combination_strength",
+          "expected": "F",
+          "predicted": null
+        },
+        {
+          "case": "combination_swapped",
+          "expected": "G",
+          "predicted": null
+        },
+        {
+          "case": "manufacturer_distinguishes",
+          "expected": "H",
+          "predicted": "H"
+        },
+        {
+          "case": "concentration",
+          "expected": "I",
+          "predicted": "I"
+        },
+        {
+          "case": "total_quantity",
+          "expected": "J",
+          "predicted": "J"
+        },
+        {
+          "case": "missing_strength",
+          "expected": null,
+          "predicted": null
+        },
+        {
+          "case": "missing_manufacturer",
+          "expected": null,
+          "predicted": null
+        },
+        {
+          "case": "ocr_degraded_name",
+          "expected": "A",
+          "predicted": "A"
+        },
+        {
+          "case": "conflicting_identifier",
+          "expected": null,
+          "predicted": null
+        },
+        {
+          "case": "unknown_product",
+          "expected": null,
+          "predicted": null
+        },
+        {
+          "case": "name_only",
+          "expected": null,
+          "predicted": null
+        }
+      ]
+    },
+    "P1_without_strength": {
+      "exact_accuracy": 0.333,
+      "correct_resolution_coverage": 0.056,
+      "automatic_resolution_rate": 0.056,
+      "abstention_rate": 0.944,
+      "false_automatic_merges": 0,
+      "precision": 1.0,
+      "recall": 0.077,
+      "top5_recall": 1.0,
+      "total_latency_ms": 1.608,
+      "mean_latency_ms": 0.0893,
+      "cases": [
+        {
+          "case": "exact_identifier",
+          "expected": "A",
+          "predicted": "A"
+        },
+        {
+          "case": "exact_structured",
+          "expected": "A",
+          "predicted": null
+        },
+        {
+          "case": "different_strength",
+          "expected": "B",
+          "predicted": null
+        },
+        {
+          "case": "equivalent_units",
+          "expected": "A",
+          "predicted": null
+        },
+        {
+          "case": "injection_not_tablet",
+          "expected": "C",
+          "predicted": null
+        },
+        {
+          "case": "extended_release",
+          "expected": "D",
+          "predicted": null
+        },
+        {
+          "case": "similar_brand",
+          "expected": "E",
+          "predicted": null
+        },
+        {
+          "case": "combination_strength",
+          "expected": "F",
+          "predicted": null
+        },
+        {
+          "case": "combination_swapped",
+          "expected": "G",
+          "predicted": null
+        },
+        {
+          "case": "manufacturer_distinguishes",
+          "expected": "H",
+          "predicted": null
+        },
+        {
+          "case": "concentration",
+          "expected": "I",
+          "predicted": null
+        },
+        {
+          "case": "total_quantity",
+          "expected": "J",
+          "predicted": null
+        },
+        {
+          "case": "missing_strength",
+          "expected": null,
+          "predicted": null
+        },
+        {
+          "case": "missing_manufacturer",
+          "expected": null,
+          "predicted": null
+        },
+        {
+          "case": "ocr_degraded_name",
+          "expected": "A",
+          "predicted": null
+        },
+        {
+          "case": "conflicting_identifier",
+          "expected": null,
+          "predicted": null
+        },
+        {
+          "case": "unknown_product",
+          "expected": null,
+          "predicted": null
+        },
+        {
+          "case": "name_only",
+          "expected": null,
+          "predicted": null
+        }
+      ]
+    },
+    "P1_without_formulation": {
+      "exact_accuracy": 0.333,
+      "correct_resolution_coverage": 0.056,
+      "automatic_resolution_rate": 0.056,
+      "abstention_rate": 0.944,
+      "false_automatic_merges": 0,
+      "precision": 1.0,
+      "recall": 0.077,
+      "top5_recall": 1.0,
+      "total_latency_ms": 1.713,
+      "mean_latency_ms": 0.0952,
+      "cases": [
+        {
+          "case": "exact_identifier",
+          "expected": "A",
+          "predicted": "A"
+        },
+        {
+          "case": "exact_structured",
+          "expected": "A",
+          "predicted": null
+        },
+        {
+          "case": "different_strength",
+          "expected": "B",
+          "predicted": null
+        },
+        {
+          "case": "equivalent_units",
+          "expected": "A",
+          "predicted": null
+        },
+        {
+          "case": "injection_not_tablet",
+          "expected": "C",
+          "predicted": null
+        },
+        {
+          "case": "extended_release",
+          "expected": "D",
+          "predicted": null
+        },
+        {
+          "case": "similar_brand",
+          "expected": "E",
+          "predicted": null
+        },
+        {
+          "case": "combination_strength",
+          "expected": "F",
+          "predicted": null
+        },
+        {
+          "case": "combination_swapped",
+          "expected": "G",
+          "predicted": null
+        },
+        {
+          "case": "manufacturer_distinguishes",
+          "expected": "H",
+          "predicted": null
+        },
+        {
+          "case": "concentration",
+          "expected": "I",
+          "predicted": null
+        },
+        {
+          "case": "total_quantity",
+          "expected": "J",
+          "predicted": null
+        },
+        {
+          "case": "missing_strength",
+          "expected": null,
+          "predicted": null
+        },
+        {
+          "case": "missing_manufacturer",
+          "expected": null,
+          "predicted": null
+        },
+        {
+          "case": "ocr_degraded_name",
+          "expected": "A",
+          "predicted": null
+        },
+        {
+          "case": "conflicting_identifier",
+          "expected": null,
+          "predicted": null
+        },
+        {
+          "case": "unknown_product",
+          "expected": null,
+          "predicted": null
+        },
+        {
+          "case": "name_only",
+          "expected": null,
+          "predicted": null
+        }
+      ]
+    },
+    "P1_without_manufacturer": {
+      "exact_accuracy": 0.667,
+      "correct_resolution_coverage": 0.389,
+      "automatic_resolution_rate": 0.389,
+      "abstention_rate": 0.611,
+      "false_automatic_merges": 0,
+      "precision": 1.0,
+      "recall": 0.538,
+      "top5_recall": 1.0,
+      "total_latency_ms": 1.731,
+      "mean_latency_ms": 0.0962,
+      "cases": [
+        {
+          "case": "exact_identifier",
+          "expected": "A",
+          "predicted": "A"
+        },
+        {
+          "case": "exact_structured",
+          "expected": "A",
+          "predicted": null
+        },
+        {
+          "case": "different_strength",
+          "expected": "B",
+          "predicted": "B"
+        },
+        {
+          "case": "equivalent_units",
+          "expected": "A",
+          "predicted": null
+        },
+        {
+          "case": "injection_not_tablet",
+          "expected": "C",
+          "predicted": "C"
+        },
+        {
+          "case": "extended_release",
+          "expected": "D",
+          "predicted": "D"
+        },
+        {
+          "case": "similar_brand",
+          "expected": "E",
+          "predicted": "E"
+        },
+        {
+          "case": "combination_strength",
+          "expected": "F",
+          "predicted": null
+        },
+        {
+          "case": "combination_swapped",
+          "expected": "G",
+          "predicted": null
+        },
+        {
+          "case": "manufacturer_distinguishes",
+          "expected": "H",
+          "predicted": null
+        },
+        {
+          "case": "concentration",
+          "expected": "I",
+          "predicted": "I"
+        },
+        {
+          "case": "total_quantity",
+          "expected": "J",
+          "predicted": "J"
+        },
+        {
+          "case": "missing_strength",
+          "expected": null,
+          "predicted": null
+        },
+        {
+          "case": "missing_manufacturer",
+          "expected": null,
+          "predicted": null
+        },
+        {
+          "case": "ocr_degraded_name",
+          "expected": "A",
+          "predicted": null
+        },
+        {
+          "case": "conflicting_identifier",
+          "expected": null,
+          "predicted": null
+        },
+        {
+          "case": "unknown_product",
+          "expected": null,
+          "predicted": null
+        },
+        {
+          "case": "name_only",
+          "expected": null,
+          "predicted": null
+        }
+      ]
+    },
+    "P1_without_identifier": {
+      "exact_accuracy": 0.778,
+      "correct_resolution_coverage": 0.556,
+      "automatic_resolution_rate": 0.611,
+      "abstention_rate": 0.389,
+      "false_automatic_merges": 1,
+      "precision": 0.909,
+      "recall": 0.769,
+      "top5_recall": 1.0,
+      "total_latency_ms": 1.83,
+      "mean_latency_ms": 0.1017,
+      "cases": [
+        {
+          "case": "exact_identifier",
+          "expected": "A",
+          "predicted": null
+        },
+        {
+          "case": "exact_structured",
+          "expected": "A",
+          "predicted": "A"
+        },
+        {
+          "case": "different_strength",
+          "expected": "B",
+          "predicted": "B"
+        },
+        {
+          "case": "equivalent_units",
+          "expected": "A",
+          "predicted": "A"
+        },
+        {
+          "case": "injection_not_tablet",
+          "expected": "C",
+          "predicted": "C"
+        },
+        {
+          "case": "extended_release",
+          "expected": "D",
+          "predicted": "D"
+        },
+        {
+          "case": "similar_brand",
+          "expected": "E",
+          "predicted": "E"
+        },
+        {
+          "case": "combination_strength",
+          "expected": "F",
+          "predicted": null
+        },
+        {
+          "case": "combination_swapped",
+          "expected": "G",
+          "predicted": null
+        },
+        {
+          "case": "manufacturer_distinguishes",
+          "expected": "H",
+          "predicted": "H"
+        },
+        {
+          "case": "concentration",
+          "expected": "I",
+          "predicted": "I"
+        },
+        {
+          "case": "total_quantity",
+          "expected": "J",
+          "predicted": "J"
+        },
+        {
+          "case": "missing_strength",
+          "expected": null,
+          "predicted": null
+        },
+        {
+          "case": "missing_manufacturer",
+          "expected": null,
+          "predicted": null
+        },
+        {
+          "case": "ocr_degraded_name",
+          "expected": "A",
+          "predicted": "A"
+        },
+        {
+          "case": "conflicting_identifier",
+          "expected": null,
+          "predicted": "A"
+        },
+        {
+          "case": "unknown_product",
+          "expected": null,
+          "predicted": null
+        },
+        {
+          "case": "name_only",
+          "expected": null,
+          "predicted": null
+        }
+      ]
+    },
+    "P1_without_abstention": {
+      "exact_accuracy": 0.833,
+      "correct_resolution_coverage": 0.722,
+      "automatic_resolution_rate": 0.889,
+      "abstention_rate": 0.111,
+      "false_automatic_merges": 3,
+      "precision": 0.812,
+      "recall": 1.0,
+      "top5_recall": 1.0,
+      "total_latency_ms": 1.732,
+      "mean_latency_ms": 0.0962,
+      "cases": [
+        {
+          "case": "exact_identifier",
+          "expected": "A",
+          "predicted": "A"
+        },
+        {
+          "case": "exact_structured",
+          "expected": "A",
+          "predicted": "A"
+        },
+        {
+          "case": "different_strength",
+          "expected": "B",
+          "predicted": "B"
+        },
+        {
+          "case": "equivalent_units",
+          "expected": "A",
+          "predicted": "A"
+        },
+        {
+          "case": "injection_not_tablet",
+          "expected": "C",
+          "predicted": "C"
+        },
+        {
+          "case": "extended_release",
+          "expected": "D",
+          "predicted": "D"
+        },
+        {
+          "case": "similar_brand",
+          "expected": "E",
+          "predicted": "E"
+        },
+        {
+          "case": "combination_strength",
+          "expected": "F",
+          "predicted": "F"
+        },
+        {
+          "case": "combination_swapped",
+          "expected": "G",
+          "predicted": "G"
+        },
+        {
+          "case": "manufacturer_distinguishes",
+          "expected": "H",
+          "predicted": "H"
+        },
+        {
+          "case": "concentration",
+          "expected": "I",
+          "predicted": "I"
+        },
+        {
+          "case": "total_quantity",
+          "expected": "J",
+          "predicted": "J"
+        },
+        {
+          "case": "missing_strength",
+          "expected": null,
+          "predicted": "A"
+        },
+        {
+          "case": "missing_manufacturer",
+          "expected": null,
+          "predicted": "A"
+        },
+        {
+          "case": "ocr_degraded_name",
+          "expected": "A",
+          "predicted": "A"
+        },
+        {
+          "case": "conflicting_identifier",
+          "expected": null,
+          "predicted": null
+        },
+        {
+          "case": "unknown_product",
+          "expected": null,
+          "predicted": null
+        },
+        {
+          "case": "name_only",
+          "expected": null,
+          "predicted": "A"
+        }
+      ]
+    }
+  }
+}

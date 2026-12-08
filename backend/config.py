@@ -59,6 +59,7 @@ class Settings(BaseSettings):
     allow_local_fallback_writes: bool = False
     # Where the local SQLite store lives. Must be writable (containers: a mounted volume).
     local_store_path: str = ""
+    regulatory_store_path: str = ""  # dedicated operator-controlled regulatory SQLite store
 
     # ── Rate limiting ─────────────────────────────────────────────────────
     # e.g. "redis://redis:6379/1". Empty → in-process memory (single worker only).
@@ -111,6 +112,7 @@ class Settings(BaseSettings):
     feature_lasa_guard: bool = True
     feature_passive_alias_learning: bool = False  # off: unauthenticated traffic could poison aliases
     batch_alerts_data_path: str = ""  # optional JSON file of normalised regulator alerts
+    regulatory_policy_path: str = ""  # reviewed, published policy bundle; empty disables policy findings
     ceiling_prices_data_path: str = ""  # optional JSON file of NPPA ceiling prices
     feature_price_check: bool = True
 

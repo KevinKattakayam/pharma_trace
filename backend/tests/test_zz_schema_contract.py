@@ -46,7 +46,11 @@ def migrated():
             c.execute(f"DO $$ BEGIN CREATE ROLE {role}; EXCEPTION WHEN duplicate_object THEN NULL; END $$")
         c.execute("CREATE SCHEMA IF NOT EXISTS auth")
         c.execute("CREATE OR REPLACE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql AS $$ SELECT NULL::uuid $$")
-        files = [BACKEND / "supabase_migration.sql", *sorted((BACKEND / "migrations").glob("*.sql"))]
+        # Phase numbers, not lexical names (phase10 sorts before phase2).
+        files = [BACKEND / "supabase_migration.sql", *sorted(
+            (BACKEND / "migrations").glob("*.sql"),
+            key=lambda path: int(re.match(r"phase(\d+)_", path.name).group(1)),
+        )]
         unexpected = []
         for f in files:
             sql = re.sub(r"GEOGRAPHY\s*\(\s*Point\s*,\s*4326\s*\)", "TEXT", f.read_text(), flags=re.I)

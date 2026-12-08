@@ -155,11 +155,11 @@ def check_pack(
             findings.append(_finding("long_shelf_life", "warn", "Shelf life over 5 years is unusual for most formulations; confirm with a pharmacist.", "expiry_date"))
 
     # 3. Regulator batch alerts
-    batch_result = get_index().match(merged["batch_no"], merged["brand_name"], merged["generic_name"])
+    batch_result = get_index().match(merged["batch_no"], merged["brand_name"], merged["generic_name"], merged.get("manufacturer"))
     if batch_result["status"] == "match":
         flags.extend(batch_result["integrity_flags"])
         for m in batch_result["matches"]:
-            if m["match_type"] == "exact":
+            if m.get("eligible") is True:
                 findings.append(_finding("regulator_batch_alert", "critical",
                     f"Batch listed as {m['category'].upper()} in {m['source']} alert {m['alert_month']}: {m['reason'] or 'see source'}.",
                     "batch_no", m["source_url"]))

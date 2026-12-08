@@ -25,3 +25,12 @@ describe('recallText', () => {
     expect(recallText(undefined)).toMatch(/unknown/);
   });
 });
+
+describe('batch evidence', () => {
+  it('keeps an inconclusive scan out of the retry queue and recall state', async () => {
+    const { batchEvidenceStatus } = await import('./verdictCopy');
+    expect(batchEvidenceStatus({ verdict: 'unknown', has_recall: true })).toBe('inconclusive');
+    expect(batchEvidenceStatus({ assessment: { serialized_identifier: 'verified_issued' } })).toBe('identifier_verified');
+    expect(batchEvidenceStatus({ recall_status: 'active' })).toBe('recalled');
+  });
+});

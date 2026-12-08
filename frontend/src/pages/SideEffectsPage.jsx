@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback } from 'react';
 import api from '../utils/api';
 import AIDisclaimer from '../components/AIDisclaimer';
 

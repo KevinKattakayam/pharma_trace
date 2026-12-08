@@ -142,6 +142,7 @@ export default function MapView() {
             <p style={{ color: 'var(--text-3)', fontSize: '0.9375rem', marginTop: '0.5rem', maxWidth: '500px' }}>
               {PAGE.map.sub}
             </p>
+            {error && <p role="alert" style={{ color: 'var(--danger)' }}>Map data unavailable: {error}</p>}
           </div>
           
           <div style={{ display: 'flex', background: 'var(--bg-tertiary)', padding: '4px', borderRadius: '12px', border: '1px solid var(--border-1)' }}>

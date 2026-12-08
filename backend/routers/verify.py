@@ -12,7 +12,10 @@ batch alerts and the LASA guard. Safety invariants (tests/test_verify_router.py)
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
+import re
+import sqlite3
 import uuid
 from datetime import datetime, timezone
 from typing import Any
@@ -24,30 +27,41 @@ from starlette.requests import Request
 
 from config import get_settings
 from dependencies import get_current_user, require_current_user
+from models.exceptions import DatabaseReadError, DatabaseWriteError
 from models.schemas import (
+    AssessmentState,
     BarcodeVerifyRequest,
     BatchAuditRequest,
     BatchVerifyRequest,
     CurrentUser,
+    EvidenceContinuationRequest,
     EvidenceItem,
     ImageVerifyRequest,
     InteractionsPhotoRequest,
     OfflineSyncRequest,
     SymptomSafetyRequest,
+    VerificationAssessment,
     VerificationResponse,
 )
 from repositories.entities import VerificationRepository
 from services import gs1, tasks
+from services.adaptive_recovery import plan_recovery
+from services.assessment_mapping import AssessmentInputs, derive_assessment
 from services.audit import try_add_audit_record
 from services.cdsco import check_cdsco_recall, lookup_indian_drug
 from services.cold_chain import check_cold_chain
 from services.confidence import SUSPICION_CODES, assess_verdict, compute_confidence
 from services.drug_resolver import resolve_drug_name
+from services.evidence_engine import Observation, SourceClass, evaluate
+from services.evidence_store import read_child, read_run, save_run
 from services.gtin import parse_cdsco_barcode, validate_gtin
 from services.interactions import check_all_interactions
 from services.limiter import limiter
 from services.manufacturer_verification import verify_serialized_package
+from services.multimodal import assess_image, extract_printed_fields
 from services.openfda import check_drug_shortage, check_recalls, extract_openfda_info, get_drug_label, lookup_by_ndc
+from services.pharma_identity import resolve_observed
+from services.reference_catalog import retrieve_candidates
 from services.side_effects import extract_side_effects_from_label
 from services.vision import analyze_multiple_pills_image, analyze_pill_image
 
@@ -92,6 +106,16 @@ def _no_active_recall(status: str) -> bool | None:
 
 def _evidence_dump(evidence: list[EvidenceItem]) -> list[dict[str, Any]]:
     return [e.model_dump() for e in evidence]
+
+
+def _verification_assessment(*, identity: AssessmentState, record: AssessmentState,
+                             packaging: AssessmentState, regulatory: AssessmentState,
+                             serial: AssessmentState, reasons: list[str]) -> VerificationAssessment:
+    """Compatibility helper for callers constructing an already classified assessment."""
+    return VerificationAssessment(identity=identity, record_existence=record,
+        packaging_consistency=packaging, regulatory_alert=regulatory,
+        serialized_identifier=serial, reason_codes=list(dict.fromkeys(reasons)),
+        requires_human_review=True)
 
 
 def _looks_like_gtin(code: str) -> bool:
@@ -153,12 +177,14 @@ async def verify_barcode_core(body: BarcodeVerifyRequest, user: CurrentUser | No
         if _looks_like_gtin(barcode) and not gs1.gtin_check_digit_ok(barcode):
             flags.append("invalid_check_digit")
     barcode_valid = bool(qr["valid"] or gs1_data.get("valid") or gtin_result.get("valid"))
+    captured_batch = batch_no
     if body.printed and body.printed.batch_no and not batch_no:
         batch_no = body.printed.batch_no
 
     # 2. Registry lookups (OpenFDA → CDSCO → resolver)
-    ndc_result = await lookup_by_ndc(lookup_key, api_key=settings.openfda_api_key)
-    if isinstance(ndc_result, dict) and ndc_result.get("error"):
+    ndc_result = await lookup_by_ndc(lookup_key, api_key=settings.openfda_api_key, report_miss=True)
+    ndc_search_completed = isinstance(ndc_result, dict) and ndc_result.get("lookup_status") == "not_found"
+    if isinstance(ndc_result, dict) and (ndc_result.get("error") or ndc_search_completed):
         ndc_result = None
     cdsco_drug = resolved = None
     if not ndc_result:
@@ -198,7 +224,19 @@ async def verify_barcode_core(body: BarcodeVerifyRequest, user: CurrentUser | No
     # other GTINs our registries have large coverage gaps, so a miss is "unknown", not suspicious.
     digits = barcode.replace("-", "")
     ndc_like = gtin_result.get("format") == "NDC" or (digits.isdigit() and (len(digits) in (10, 11) or (len(digits) == 12 and digits.startswith("3"))))
-    registry_match_flag: bool | None = True if registry_match else (False if ndc_like else None)
+    captured_identity = body.printed.model_dump(exclude_none=True) if body.printed else {}
+    for field in ("brand_name", "generic_name", "manufacturer"):
+        if qr.get(field) and not captured_identity.get(field):
+            captured_identity[field] = qr[field]
+    if ndc_like and ndc_result:
+        captured_identity["identifier"] = lookup_key
+    catalog_candidates = await retrieve_candidates(
+        identifier=str(captured_identity.get("identifier") or ""),
+        name=str(captured_identity.get("brand_name") or ""),
+        ingredient=str(captured_identity.get("generic_name") or ""),
+    )
+    identity_resolution = resolve_observed(captured_identity, ndc_result or cdsco_drug, catalog=catalog_candidates)
+    registry_match_flag: bool | None = True if registry_match else (False if ndc_like and ndc_search_completed else None)
     if not registry_match and not ndc_like:
         evidence_extra.append(EvidenceItem(check="registry_coverage", status="warn", description="Not found in the consulted registries. Their coverage of this code type is incomplete, so this is not evidence either way.", weight=0.0))
     brand = drug_info.get("brand_name") or ""
@@ -220,8 +258,10 @@ async def verify_barcode_core(body: BarcodeVerifyRequest, user: CurrentUser | No
     batch_alerts = pack = price_result = None
     if settings.feature_batch_alerts:
         from services.batch_alerts import get_index
-        batch_alerts = get_index().match(batch_no, brand, generic)
-        flags.extend(batch_alerts["integrity_flags"])
+        batch_alerts = get_index().match(batch_no, brand, generic, drug_info.get("manufacturer"),
+                                         captured_identity.get("strength"), captured_identity.get("dosage_form"))
+        if identity_resolution["status"] == "resolved" and not batch_alerts.get("coverage", {}).get("is_sample_data", True):
+            flags.extend(batch_alerts["integrity_flags"])
     if settings.feature_pack_check and (qr["valid"] or gs1_data.get("gtin") or body.printed):
         from services.pack_check import check_pack
         pack = check_pack(qr_payload=barcode if (qr["valid"] or gs1_data) else None,
@@ -300,8 +340,107 @@ async def verify_barcode_core(body: BarcodeVerifyRequest, user: CurrentUser | No
             active_ingredients=[drug_info["generic_name"]],
         ), name="alias_learning")
 
+    observations: list[Observation] = []
+    def observe(claim: str, value: str, source: SourceClass, source_id: str, *, reviewed: bool = False,
+                normalized: str | None = None, source_revision: str | None = None) -> None:
+        observations.append(Observation(evidence_id=f"{verification_id}:{len(observations)}", run_id=verification_id,
+            subject="medicine_package", claim_type=claim, original_value=value[:2048], normalized_value=(normalized or value)[:2048],
+            source_class=source, source_id=source_id, source_revision=source_revision,
+            review_status="reviewed" if reviewed else "unreviewed"))
+
+    if gs1_data.get("gtin"):
+        observe("gtin", gs1_data["gtin"], SourceClass.package, "gs1_capture")
+    if "invalid_check_digit" in flags:
+        observe("gtin_check_digit", "invalid", SourceClass.package, "barcode_parser", reviewed=True)
+    if brand or generic:
+        observe("identity", brand or generic, SourceClass.registry if registry_match else SourceClass.package,
+                "consulted_registry" if registry_match else "package_capture", reviewed=registry_match and not approximate)
+    if captured_batch:
+        observe("batch", captured_batch, SourceClass.package, "code_capture")
+    from services.pack_check import parse_label_date
+    compared_fields = []
+    for field, claim, encoded in (
+        ("expiry_date", "expiry", gs1_data.get("expiry_date") or qr.get("expiry_date")),
+        ("mfg_date", "manufactured", gs1_data.get("production_date") or qr.get("mfg_date")),
+    ):
+        printed = getattr(body.printed, field, None)
+        for value, source, source_id in (
+            (encoded, SourceClass.package, "code_capture"), (printed, SourceClass.user, "printed_label"),
+        ):
+            parsed = parse_label_date(value, end_of_month=claim == "expiry")
+            if parsed:
+                observe(claim, str(value), source, source_id, normalized=parsed.isoformat())
+        if parse_label_date(encoded, end_of_month=False) and parse_label_date(printed, end_of_month=False):
+            compared_fields.append(field)
+    if body.printed:
+        if body.printed.batch_no:
+            observe("batch", body.printed.batch_no, SourceClass.user, "printed_label")
+        if captured_batch and body.printed.batch_no:
+            compared_fields.append("batch_no")
+    if isinstance(serial.get("verified"), bool):
+        observe("serial_status", "verified_issued" if serial["verified"] else "rejected", SourceClass.manufacturer, "configured_identifier_authority", reviewed=True)
+    confirmed_alert = next((match for match in batch_alerts.get("matches", []) if
+        match.get("eligible") is True
+        and str(match.get("product_name", "")).strip().casefold() in {brand.casefold(), generic.casefold()} - {""}
+        ), None) if batch_alerts and identity_resolution["status"] == "resolved" and not approximate else None
+    exact_alert = confirmed_alert is not None
+    if exact_alert:
+        observe("regulator_alert", "exact_product_batch_match", SourceClass.regulator,
+                str(confirmed_alert.get("source") or "official_alert"), reviewed=True,
+                source_revision=confirmed_alert["source_revision"])
+    required_fields: tuple[str, ...] = ()
+    if settings.regulatory_policy_path and cdsco_drug and cdsco_drug.get("regulatory_category"):
+        try:
+            from pathlib import Path
+
+            from services.regulatory_policy import load_policies, select_policy
+            policy_state, policy = select_policy(load_policies(Path(settings.regulatory_policy_path)),
+                jurisdiction="IN", category=cdsco_drug["regulatory_category"], on_date=datetime.now(timezone.utc).date())
+            if policy_state == "applicable" and policy:
+                required_fields = policy.required_fields
+                for field in required_fields:
+                    observe("policy_requirement", field, SourceClass.regulator, policy.identifier,
+                            reviewed=True, source_revision=policy.source_revision)
+        except (OSError, ValueError, KeyError) as exc:
+            logger.warning("regulatory_policy_unavailable", error_type=type(exc).__name__)
+    decision_model = evaluate(observations, required_fields=required_fields)
+    decision = decision_model.model_dump(mode="json")
+    assessment_inputs = AssessmentInputs(
+        identity_status=identity_resolution["status"],
+        registry_record_found=bool(ndc_result or cdsco_drug),
+        registry_search_completed=bool(ndc_like and ndc_search_completed),
+        packaging_conflict=bool(pack and "label_inconsistent" in pack.get("integrity_flags", [])),
+        packaging_consistent=bool(pack and compared_fields and pack.get("status") == "consistent"),
+        regulator_matched=recall_status == "active" or exact_alert,
+        serial_status="verified_issued" if serial.get("verified") is True else "rejected" if serial.get("verified") is False else "authority_unavailable" if gs1_data.get("serial_number") else "not_checked",
+        reason_codes=reasons)
+    assessment = derive_assessment(assessment_inputs)
+    recovery = plan_recovery(identity=identity_resolution, observations=observations,
+                             decision=decision_model,
+                             regulatory_available=assessment.regulatory_alert != AssessmentState.unavailable,
+                             serial_available=assessment.serialized_identifier != AssessmentState.authority_unavailable)
+    try:
+        await save_run(verification_id, observations, decision_model, assessment,
+                       user_id=user.user_id if user else None, clinic_id=user.clinic_id if user else None,
+                       created_at=datetime.now(timezone.utc).isoformat(),
+                       required_fields=required_fields,
+                       context={"identity_resolution": identity_resolution,
+                                "identity_input": captured_identity,
+                                "assessment_inputs": assessment_inputs.model_dump(mode="json"),
+                                "source_coverage": (batch_alerts or {}).get("coverage", "unknown")})
+        evidence_persistence = "recorded"
+    except (DatabaseReadError, DatabaseWriteError, sqlite3.Error, ValueError) as exc:
+        logger.error("evidence_persist_failed", verification_id=verification_id, error_type=type(exc).__name__)
+        evidence_persistence = "failed"
+
     return VerificationResponse(
         verification_id=verification_id, verdict=verdict, confidence=confidence,
+        assessment=assessment,
+        identity_resolution=identity_resolution,
+        evidence_decision=decision,
+        evidence_persistence=evidence_persistence,
+        evidence_reference=verification_id if user and evidence_persistence == "recorded" else None,
+        recovery_plan=recovery.model_dump(mode="json"),
         brand_name=drug_info.get("brand_name"), generic_name=drug_info.get("generic_name"),
         manufacturer=drug_info.get("manufacturer"), ndc=drug_info.get("ndc"), product_type=drug_info.get("product_type"),
         route=drug_info.get("route"), active_ingredients=drug_info.get("active_ingredients"),
@@ -323,16 +462,178 @@ async def verify_barcode(request: Request, body: BarcodeVerifyRequest, user: Cur
     return await verify_barcode_core(body, user)
 
 
+@router.get("/evidence/{verification_id}")
+async def get_verification_evidence(verification_id: str, user: CurrentUser = Depends(require_current_user)):
+    if not re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", verification_id):
+        raise HTTPException(status_code=400, detail="Invalid verification reference")
+    try:
+        row = await read_run(verification_id, user_id=user.user_id, clinic_id=user.clinic_id)
+    except (DatabaseReadError, sqlite3.Error):
+        raise HTTPException(status_code=503, detail="Evidence storage unavailable") from None
+    if row is None:
+        raise HTTPException(status_code=404, detail="Evidence run not found")
+    return row
+
+
+@router.post("/evidence/{verification_id}/continue")
+@limiter.limit("10/minute")
+async def continue_evidence(request: Request, verification_id: str, body: EvidenceContinuationRequest,
+                            user: CurrentUser = Depends(require_current_user)):
+    """Create a new owned run from a targeted image; preserve the prior decision."""
+    if not re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", verification_id):
+        raise HTTPException(status_code=400, detail="Invalid verification reference")
+    try:
+        parent = await read_run(verification_id, user_id=user.user_id, clinic_id=user.clinic_id)
+    except (DatabaseReadError, sqlite3.Error):
+        raise HTTPException(status_code=503, detail="Evidence storage unavailable") from None
+    if parent is None:
+        raise HTTPException(status_code=404, detail="Evidence run not found")
+    try:
+        created = datetime.fromisoformat(parent["created_at"])
+        if created.tzinfo is None or (datetime.now(timezone.utc) - created).total_seconds() > 7 * 86400:
+            raise ValueError("expired")
+    except (KeyError, TypeError, ValueError):
+        raise HTTPException(status_code=409, detail="Verification session expired or has unknown age") from None
+    quality = assess_image(body.image)
+    if quality.state == "insufficient_visual_evidence":
+        raise HTTPException(status_code=422, detail="Image could not be decoded safely")
+    if body.action_id and body.action_id not in {
+        "capture_strength_panel", "capture_ingredient_panel", "capture_formulation_panel",
+        "capture_manufacturer_panel", "capture_batch_expiry_region", "retake_relevant_region"}:
+        raise HTTPException(status_code=422, detail="Unknown acquisition action")
+    try:
+        uuid.UUID(body.operation_id)
+    except ValueError:
+        raise HTTPException(status_code=422, detail="Invalid operation identifier") from None
+    # The content hash, rather than a caller-chosen key, prevents duplicate
+    # sibling decisions when the same photograph is submitted with a new key.
+    new_id = str(uuid.uuid5(uuid.NAMESPACE_URL, f"pharmatrace:{verification_id}:{user.user_id}:{quality.artifact_hash}"))
+    fingerprint = hashlib.sha256(f"{verification_id}|{quality.artifact_hash}|{body.extracted_text or ''}|{body.action_id or ''}".encode()).hexdigest()
+    try:
+        existing = await read_run(new_id, user_id=user.user_id, clinic_id=user.clinic_id)
+    except (DatabaseReadError, sqlite3.Error):
+        raise HTTPException(status_code=503, detail="Evidence storage unavailable") from None
+    if existing:
+        if existing.get("input_fingerprint") != fingerprint:
+            raise HTTPException(status_code=409, detail="Conflicting acquisition retry")
+        return existing
+    try:
+        if await read_child(verification_id, user_id=user.user_id, clinic_id=user.clinic_id):
+            raise HTTPException(status_code=409, detail="This decision already has a continuation; continue its latest revision")
+    except (DatabaseReadError, sqlite3.Error):
+        raise HTTPException(status_code=503, detail="Evidence storage unavailable") from None
+    prior = [Observation.model_validate(item) for item in parent["observations"]]
+    if any(not finding.get("possible") and finding.get("severity") in {"high", "critical"}
+           for finding in parent.get("decision", {}).get("findings", [])):
+        raise HTTPException(status_code=409, detail="Reliable contradiction requires human review")
+    if any(item.artifact_hash == quality.artifact_hash for item in prior):
+        raise HTTPException(status_code=409, detail="Image already acquired for this verification")
+    if len(prior) >= 96:
+        raise HTTPException(status_code=409, detail="Evidence limit reached; request human review")
+    depth = 0
+    ancestor = parent
+    while ancestor.get("parent_run_id"):
+        depth += 1
+        if depth >= 3:
+            raise HTTPException(status_code=409, detail="Acquisition budget exhausted")
+        try:
+            ancestor = await read_run(ancestor["parent_run_id"], user_id=user.user_id, clinic_id=user.clinic_id)
+        except (DatabaseReadError, sqlite3.Error):
+            raise HTTPException(status_code=503, detail="Evidence storage unavailable") from None
+        if ancestor is None:
+            raise HTTPException(status_code=409, detail="Decision ancestry unavailable")
+    attempts = dict(parent.get("attempts") or {})
+    if body.action_id:
+        if attempts.get(body.action_id, 0) >= 2:
+            raise HTTPException(status_code=409, detail="This evidence request has already been attempted twice")
+        attempts[body.action_id] = attempts.get(body.action_id, 0) + 1
+    inherited = [item.model_copy(update={"run_id": new_id}) for item in prior]
+    inherited.append(Observation(evidence_id=f"{new_id}:image", run_id=new_id,
+        subject="medicine_package", claim_type="image_artifact", original_value=quality.artifact_hash,
+        normalized_value=quality.artifact_hash, source_class=SourceClass.user,
+        source_id="uploaded_image", artifact_hash=quality.artifact_hash,
+        acquired_at=datetime.now(timezone.utc).isoformat(),
+        extraction_method="content_hash", quality=quality.state))
+    inherited.extend(extract_printed_fields(new_id, body.extracted_text,
+        image_hash=quality.artifact_hash, start=0,
+        quality="image_warning" if quality.findings else "unreviewed"))
+    decision = evaluate(inherited)
+    captured = {}
+    for item in inherited:
+        if item.quality in {"unreadable", "image_warning"}:
+            continue
+        if item.claim_type == "identity":
+            captured["brand_name"] = item.normalized_value
+        elif item.claim_type in {"strength", "manufacturer"}:
+            captured[item.claim_type] = item.normalized_value
+    catalog = await retrieve_candidates(name=str(captured.get("brand_name") or ""))
+    identity = resolve_observed(captured, None, catalog=catalog)
+    trusted_identity = any(item.claim_type in {"identity", "identifier"} and
+        item.source_class in {SourceClass.registry, SourceClass.package, SourceClass.manufacturer} for item in inherited)
+    if identity["status"] == "resolved" and not trusted_identity:
+        identity = {**identity, "status": "ambiguous", "reason": "Client-supplied text requires independent identity confirmation"}
+    previous = VerificationAssessment.model_validate(parent["assessment"])
+    contradiction = any(f.rule_id in {"conflicting_batch", "conflicting_expiry", "strength_mismatch", "form_mismatch", "manufacturer_mismatch"}
+                        for f in decision.findings)
+    continuation_inputs = AssessmentInputs(
+        identity_status=identity["status"],
+        registry_record_found=previous.record_existence == AssessmentState.confirmed,
+        registry_search_completed=previous.record_existence == AssessmentState.not_found,
+        packaging_conflict=contradiction,
+        regulator_matched=previous.regulatory_alert == AssessmentState.matched,
+        serial_status=previous.serialized_identifier.value,
+        reason_codes=previous.reason_codes)
+    assessment = derive_assessment(continuation_inputs)
+    recovery = plan_recovery(identity=identity, observations=inherited, decision=decision,
+        quality=quality, regulatory_available=assessment.regulatory_alert != AssessmentState.unavailable,
+        serial_available=assessment.serialized_identifier != AssessmentState.authority_unavailable,
+        attempts=attempts, budget=3 - depth)
+    try:
+        return await save_run(new_id, inherited, decision, assessment,
+            user_id=user.user_id, clinic_id=user.clinic_id, parent_run_id=verification_id,
+            input_fingerprint=fingerprint, attempts=attempts,
+            context={"operation_id": body.operation_id, "image_quality": quality.model_dump(mode="json"),
+                     "identity_resolution": identity, "identity_input": captured,
+                     "assessment_inputs": continuation_inputs.model_dump(mode="json"),
+                     "source_coverage": (parent.get("context") or {}).get("replay", {}).get("source_coverage", "unknown"),
+                     "recovery_plan": recovery.model_dump(mode="json")},
+            created_at=datetime.now(timezone.utc).isoformat())
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except (DatabaseWriteError, sqlite3.IntegrityError):
+        try:
+            if await read_child(verification_id, user_id=user.user_id, clinic_id=user.clinic_id):
+                raise HTTPException(status_code=409, detail="This decision already has a continuation")
+        except (DatabaseReadError, sqlite3.Error):
+            pass
+        raise HTTPException(status_code=503, detail="Evidence could not be persisted") from None
+    except (DatabaseReadError, sqlite3.Error):
+        raise HTTPException(status_code=503, detail="Evidence could not be persisted") from None
+
+
 # ─────────────────────────────── image ───────────────────────────────
 @router.post("/image", response_model=VerificationResponse)
 @limiter.limit("10/minute")
 async def verify_image(request: Request, body: ImageVerifyRequest, user: CurrentUser | None = Depends(get_current_user)):
     """Identify from a pack/pill photo (OCR + optional vision AI). Always requires review."""
     settings = get_settings()
-    vision = await analyze_pill_image(body.image, body.extracted_text)
+    quality = assess_image(body.image)
+    if quality.state == "insufficient_visual_evidence":
+        raise HTTPException(status_code=422, detail="Image could not be decoded safely")
+    # Explicit opt-in is required before transmitting a photograph to the
+    # existing remote vision provider. Local client text still remains unreviewed.
+    vision = await analyze_pill_image(body.image, body.extracted_text) if body.allow_external_vision else {
+        "available": False, "reason": "External vision was not requested", "analysis": None}
     analysed = bool(vision.get("available"))
     analysis = vision.get("analysis", {}) if analysed else {}
     source_method = vision.get("source_method", "OCR")
+    preliminary = extract_printed_fields("preliminary", body.extracted_text,
+        image_hash=quality.artifact_hash)
+    labeled_name = next((item.normalized_value for item in preliminary if item.claim_type == "brand_name"), None)
+    short_name = (body.extracted_text or "").strip()
+    if not re.fullmatch(r"[\w][\w -]{1,79}", short_name) or len(short_name.split()) > 4:
+        short_name = ""
+    captured_name = labeled_name or analysis.get("possible_drug") or short_name or None
     flags: list[str] = []
 
     expiry_info = None
@@ -346,14 +647,14 @@ async def verify_image(request: Request, body: ImageVerifyRequest, user: Current
     if suspicion == "high":
         flags.append("vision_high_suspicion")
 
-    query = body.extracted_text or analysis.get("possible_drug")
+    query = captured_name
     registry_match: bool | None = None
     info: dict[str, Any] = {}
     approximate = False
     if query:
         registry_match = False
         ndc = await lookup_by_ndc(query, api_key=settings.openfda_api_key)
-        if isinstance(ndc, dict) and not ndc.get("error"):
+        if ndc and not ndc.get("error"):
             info, registry_match = extract_openfda_info(ndc), True
         if not registry_match:
             cd = await lookup_indian_drug(query)
@@ -383,8 +684,11 @@ async def verify_image(request: Request, body: ImageVerifyRequest, user: Current
     ))
     if approximate:
         evidence.append(EvidenceItem(check="name_match", status="warn", description="Name matched approximately; confirm the exact name on the pack.", weight=0.0))
-    verdict, reasons = assess_verdict(registry_match=registry_match, integrity_flags=flags)
-    brand = info.get("brand_name") or analysis.get("possible_drug") or body.extracted_text
+    verdict, reasons = assess_verdict(integrity_flags=flags)
+    brand = info.get("brand_name") or captured_name
+    image_captured = {"brand_name": captured_name}
+    image_catalog = await retrieve_candidates(name=str(image_captured["brand_name"] or ""))
+    image_identity_resolution = resolve_observed(image_captured, info, catalog=image_catalog)
 
     lasa = None
     if settings.feature_lasa_guard and brand:
@@ -404,6 +708,7 @@ async def verify_image(request: Request, body: ImageVerifyRequest, user: Current
         "event_type": "verification", "method": "image", "verdict": verdict, "confidence": confidence,
         "drug": str(brand) if brand else None, "source": body.source, "client_reported_at": body.verified_at,
         "verification_scope": "image_or_record_match_only", "reasons": reasons, "vision_available": analysed,
+        "external_vision_requested": body.allow_external_vision,
     }, user, evidence)
     await _persist({
         "id": verification_id, "method": "image", "verdict": verdict, "confidence": confidence, "brand_name": brand,
@@ -413,8 +718,49 @@ async def verify_image(request: Request, body: ImageVerifyRequest, user: Current
         "clinic_id": user.clinic_id if user else None, "user_id": user.user_id if user else None,
         "created_at": datetime.now(timezone.utc).isoformat(),
     })
+    image_assessment_inputs = AssessmentInputs(
+        identity_status=image_identity_resolution["status"],
+        registry_record_found=any(e.check in {"openfda_match", "cdsco_match", "drugbank_match"} and e.status == "pass" for e in evidence),
+        reason_codes=reasons)
+    image_assessment = derive_assessment(image_assessment_inputs)
+    image_observations: list[Observation] = []
+    image_observations.append(Observation(evidence_id=f"{verification_id}:image", run_id=verification_id,
+        subject="medicine_package", claim_type="image_artifact", original_value=quality.artifact_hash,
+        normalized_value=quality.artifact_hash, source_class=SourceClass.user,
+        source_id="uploaded_image", artifact_hash=quality.artifact_hash,
+        acquired_at=datetime.now(timezone.utc).isoformat(),
+        extraction_method="content_hash", quality=quality.state))
+    if brand:
+        source = SourceClass.registry if registry_match and not approximate else SourceClass.user if body.extracted_text else SourceClass.ai
+        image_observations.append(Observation(evidence_id=f"{verification_id}:0", run_id=verification_id,
+            subject="medicine_package", claim_type="identity", original_value=str(brand)[:2048],
+            normalized_value=str(brand)[:2048], source_class=source, source_id="image_verification"))
+    image_observations.extend(extract_printed_fields(verification_id, body.extracted_text,
+        image_hash=quality.artifact_hash, start=len(image_observations),
+        quality="image_warning" if quality.findings else "unreviewed"))
+    image_decision = evaluate(image_observations)
+    recovery = plan_recovery(identity=image_identity_resolution, observations=image_observations,
+                             decision=image_decision, quality=quality, regulatory_available=False)
+    try:
+        await save_run(verification_id, image_observations, image_decision, image_assessment,
+                       user_id=user.user_id if user else None, clinic_id=user.clinic_id if user else None,
+                       created_at=datetime.now(timezone.utc).isoformat(),
+                       context={"identity_resolution": image_identity_resolution,
+                                "identity_input": image_captured,
+                                "assessment_inputs": image_assessment_inputs.model_dump(mode="json"),
+                                "source_coverage": "unavailable",
+                                "image_quality": quality.model_dump(mode="json")})
+        evidence_persistence = "recorded"
+    except (DatabaseReadError, DatabaseWriteError, sqlite3.Error, ValueError) as exc:
+        logger.error("evidence_persist_failed", verification_id=verification_id, error_type=type(exc).__name__)
+        evidence_persistence = "failed"
     return VerificationResponse(
         verification_id=verification_id, verdict=verdict, confidence=confidence, evidence=evidence,
+        assessment=image_assessment, evidence_decision=image_decision.model_dump(mode="json"),
+        identity_resolution=image_identity_resolution,
+        evidence_persistence=evidence_persistence,
+        evidence_reference=verification_id if user and evidence_persistence == "recorded" else None,
+        image_quality=quality.model_dump(mode="json"), recovery_plan=recovery.model_dump(mode="json"),
         audit_hash=audit_hash, audit_status=audit_status, identification_source=source_method if analysed else "OCR registry match",
         brand_name=brand, generic_name=info.get("generic_name"), manufacturer=info.get("manufacturer"),
         product_type=info.get("product_type"), route=info.get("route"),

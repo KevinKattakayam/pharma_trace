@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 
 export default function ConfidenceGauge({ value = 0, size = 110, strokeWidth = 8 }) {
   const radius = (size - strokeWidth) / 2;

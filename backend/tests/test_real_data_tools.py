@@ -152,3 +152,25 @@ def test_pdf_draft_cannot_be_imported_until_reviewed(tmp_path):
 
 def test_pdf_with_unrecognised_layout_yields_nothing_rather_than_guessing(tmp_path):
     assert draft(tmp_path, [["Foo", "Bar"], ["x", "y"]]) == []
+
+
+def test_numbered_state_nsq_layout_joins_continuations_and_preserves_columns(tmp_path):
+    from scripts.cdsco_pdf_to_draft_csv import extract_rows
+
+    pdf = tmp_path / "state.pdf"
+    make_pdf(pdf, [
+        ["S. No.", "Product", "Batch", "Manufacturing Date", "Expiry Date", "Manufactured by", "NSQ Result", "State Laboratory"],
+        ["1.", "Example tablets", "AB12", "Jan-25", "Dec-26", "Example manufacturer", "Assay below limit", "State laboratory"],
+        ["", "continued product text", "", "", "", "continued address", "continued result", ""],
+        ["2.", "Other injection", "CD34", "Not Mentioned", "", "Other manufacturer", "Dissolution", "Other laboratory"],
+    ])
+    rows, stats = extract_rows(pdf, "2025-05", "https://cdsco.gov.in/state.pdf")
+    assert stats["numbered"] == 2 and stats["continuations"] == 1 and not stats["errors"]
+    assert [row["source_number"] for row in rows] == ["1", "2"]
+    assert rows[0]["batch_number"] == "AB12"
+    assert rows[0]["manufacturing_date"] == "Jan-25" and rows[0]["expiry_date"] == "Dec-26"
+    assert "continued product text" in rows[0]["product_name"]
+    assert "continued address" in rows[0]["manufacturer"]
+    assert json.loads(rows[0]["original_fields_json"])[6].endswith("continued result")
+    assert rows[1]["expiry_date"] == "" and "missing expiry date" in rows[1]["review_notes"]
+    assert all(row["reviewed_by"] == "" and row["review_notes"].startswith("CHECK:") for row in rows)

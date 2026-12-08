@@ -54,7 +54,7 @@ export function extractExpiryDate(text) {
             raw_date: parsedDate.toISOString()
           };
         }
-      } catch (err) {
+      } catch {
         // ignore
       }
     }

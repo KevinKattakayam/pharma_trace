@@ -1,6 +1,27 @@
 export const SCHEMA_VERSION = '1.1';
 const DB_VERSION = 2;
 
+export const clearPrivateOfflineCache = async () => {
+  await new Promise((resolve, reject) => {
+    const request = indexedDB.open('PharmaTraceCache', DB_VERSION);
+    request.onsuccess = () => {
+      const db = request.result;
+      const names = ['scan_history', 'sync_queue'].filter(name => db.objectStoreNames.contains(name));
+      if (!names.length) { db.close(); resolve(); return; }
+      const tx = db.transaction(names, 'readwrite');
+      names.forEach(name => tx.objectStore(name).clear());
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onerror = () => { db.close(); reject(tx.error || new Error('Offline cache cleanup failed')); };
+      tx.onabort = () => { db.close(); reject(tx.error || new Error('Offline cache cleanup aborted')); };
+    };
+    request.onerror = () => reject(request.error || new Error('Offline cache cleanup failed'));
+    request.onblocked = () => reject(new Error('Offline cache cleanup blocked by another tab'));
+  });
+  if (typeof caches !== 'undefined') {
+    await Promise.all(['api-get-cache', 'api-verify-cache', 'openfda-cache'].map(name => caches.delete(name)));
+  }
+};
+
 export const requestPersistentStorage = async () => {
   if (navigator.storage && navigator.storage.persist) {
     const isPersisted = await navigator.storage.persist();
@@ -45,6 +66,11 @@ export const initOfflineCache = async () => {
     
     request.onsuccess = async (event) => {
       const db = event.target.result;
+      // Earlier service workers stored private request/outbox data here. The
+      // current application never replays it; discard it on normal startup.
+      const legacyTx = db.transaction(['scan_history', 'sync_queue'], 'readwrite');
+      legacyTx.objectStore('scan_history').clear();
+      legacyTx.objectStore('sync_queue').clear();
       
       // Check schema version
       const metaTx = db.transaction(['meta'], 'readonly');

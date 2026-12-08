@@ -32,7 +32,7 @@ export default function GenericFinder() {
             Generic Drug Finder
           </h1>
           <p style={{ color: 'var(--text-3)', fontSize: '0.9375rem', maxWidth: 520, margin: '0 auto' }}>
-            Enter a branded drug's NDC to find verified generic alternatives with the same active compound. Prevent counterfeiting by making authenticity affordable.
+            Enter a branded drug’s NDC to explore available generic reference records. Check strength, dosage form and manufacturer with a pharmacist before substitution.
           </p>
         </div>
 

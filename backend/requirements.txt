@@ -24,3 +24,4 @@ slowapi>=0.1.9
 limits>=3.13
 groq>=0.11
 rapidfuzz>=3.9,<4.0
+Pillow>=11.0,<13.0

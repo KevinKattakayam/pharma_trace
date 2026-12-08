@@ -6,13 +6,16 @@ export default function ReportForm() {
   const [anonymous, setAnonymous] = useState(false);
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [submission, setSubmission] = useState(null);
+  const [error, setError] = useState('');
   const [form, setForm] = useState({ drug_name: '', barcode: '', description: '', city: '', country: '' });
   const u = (k, v) => setForm(p => ({ ...p, [k]: v }));
 
   const handleSubmit = async () => {
     setLoading(true);
-    try { await api.submitReport({ ...form, anonymous }); setSubmitted(true); }
-    catch { setSubmitted(true); }
+    setError('');
+    try { const response = await api.submitReport({ ...form, anonymous }); setSubmission(response); setSubmitted(true); }
+    catch (problem) { setError(`Report could not be submitted: ${problem.message}`); }
     finally { setLoading(false); }
   };
 
@@ -23,11 +26,11 @@ export default function ReportForm() {
           <div style={{ width: 56, height: 56, borderRadius: '50%', background: 'var(--safe-bg)', border: '1px solid rgba(0,229,191,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem', fontSize: '1.5rem' }}>✓</div>
           <h2 style={{ fontSize: '1.25rem', fontWeight: 800, marginBottom: '0.5rem' }}>Report Submitted</h2>
           <p style={{ color: 'var(--text-2)', fontSize: '0.8125rem', marginBottom: '1.5rem', maxWidth: 380, margin: '0 auto 1.5rem' }}>
-            {anonymous ? 'Anonymous report recorded. No identifying information was stored.' : 'Thank you for helping protect the community.'}
+            {anonymous ? 'Anonymous report received. Keep your reference if you need to follow up.' : 'Your report was received for review.'}
           </p>
           {anonymous && (
             <div style={{ padding: '0.65rem 1rem', background: 'var(--bg-tertiary)', borderRadius: '10px', fontFamily: 'var(--mono)', fontSize: '0.8125rem', marginBottom: '1rem', border: '1px solid var(--border-1)' }}>
-              {crypto.randomUUID?.() || 'rpt-' + Math.random().toString(36).slice(2, 10)}
+              {submission?.anonymous_id || submission?.report_id || 'Reference unavailable'}
             </div>
           )}
           <button className="btn btn--primary" onClick={() => { setSubmitted(false); setStep(1); setForm({ drug_name: '', barcode: '', description: '', city: '', country: '' }); }}>
@@ -45,10 +48,11 @@ export default function ReportForm() {
           <span className="hero__tag-dot" /> Community Pharmacovigilance
         </div>
         <h1 style={{ fontSize: '2rem', fontWeight: 900, letterSpacing: '-0.04em', marginBottom: '0.5rem' }}>Report Suspicious Medicine</h1>
-        <p style={{ color: 'var(--text-3)', fontSize: '0.9375rem' }}>Help protect your community by reporting counterfeit drugs.</p>
+        <p style={{ color: 'var(--text-3)', fontSize: '0.9375rem' }}>Report a concern for review. A report alone does not establish that a product is counterfeit.</p>
       </div>
 
       {/* Steps */}
+      {error && <p role="alert" className="workspace-panel workspace-error">{error}</p>}
       <div className="report-steps anim anim-d1" style={{ justifyContent: 'center', marginBottom: '1.5rem' }}>
         {[1, 2, 3].map(s => (
           <React.Fragment key={s}>

@@ -19,3 +19,5 @@ htmlcov/
 .mypy_cache/
 .pytest_cache/
 backend/data/pdfs/
+# Supplied regulator artifact is retained privately pending redistribution review.
+STATE NSQ MAY-2025.pdf

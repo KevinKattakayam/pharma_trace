@@ -1,0 +1,242 @@
+{
+  "version": "synthetic-text-render-v2-2026-12-08",
+  "engine": "Tesseract.js 7 Node worker, bundled English/core bytes",
+  "browser_ui_executed": false,
+  "language_sha256": "4c2eca50c078bff5714711eec96f229a5ee4d1eeae063bb67409a0e214d6e376",
+  "rows": [
+    {
+      "id": "dev_concentration",
+      "partition": "development",
+      "kind": "clean",
+      "variant": "raw",
+      "text": "BRAND: RHO\n\nCONTAINS: CIPROFLOXACIN\nSTRENGTH: 5 mg/mL\nBATCH: K8100\n\nEXP: 12/2027\n\nMFG BY: TEST LABS",
+      "engine_confidence": 95,
+      "latency_ms": 214.1
+    },
+    {
+      "id": "dev_concentration",
+      "partition": "development",
+      "kind": "clean",
+      "variant": "processed",
+      "text": "BRAND: RHO\n\nCONTAINS: CIPROFLOXACIN\nSTRENGTH: 5 mg/mL\nBATCH: K8100\n\nEXP: 12/2027\n\nMFG BY: TEST LABS",
+      "engine_confidence": 94,
+      "latency_ms": 176.5
+    },
+    {
+      "id": "serif_clean",
+      "partition": "frozen",
+      "kind": "clean",
+      "variant": "raw",
+      "text": "BRAND: EPSILON\nCONTAINS: IBUPROFEN\nSTRENGTH: 200 mg\nBATCH: A1900\n\nEXP: 12/2027\n\nMFG BY: TEST LABS",
+      "engine_confidence": 95,
+      "latency_ms": 133.5
+    },
+    {
+      "id": "serif_clean",
+      "partition": "frozen",
+      "kind": "clean",
+      "variant": "processed",
+      "text": "BRAND: EPSILON\nCONTAINS: IBUPROFEN\nSTRENGTH: 200 mg\nBATCH: A1900\n\nEXP: 12/2027\n\nMFG BY: TEST LABS",
+      "engine_confidence": 94,
+      "latency_ms": 167.8
+    },
+    {
+      "id": "sans_clean",
+      "partition": "frozen",
+      "kind": "clean",
+      "variant": "raw",
+      "text": "BRAND: LAMBDA\nCONTAINS: PARACETAMOL\nSTRENGTH: 650 mg\nBATCH: L3201\n\nEXP: 12/2027\n\nMFG BY: TEST LABS",
+      "engine_confidence": 95,
+      "latency_ms": 133.8
+    },
+    {
+      "id": "sans_clean",
+      "partition": "frozen",
+      "kind": "clean",
+      "variant": "processed",
+      "text": "BRAND: LAMBDA\nCONTAINS: PARACETAMOL\nSTRENGTH: 650 mg\nBATCH: L3201\n\nEXP: 12/2027\n\nMFG BY: TEST LABS",
+      "engine_confidence": 95,
+      "latency_ms": 173.2
+    },
+    {
+      "id": "blur_light",
+      "partition": "frozen",
+      "kind": "blur_light",
+      "variant": "raw",
+      "text": "BRAND: MU\n\nCONTAINS: METFORMIN\nSTRENGTH: 500 mg\nBATCH: M5510\n\nEXP: 12/2027\n\nMFG BY: TEST LABS",
+      "engine_confidence": 95,
+      "latency_ms": 127.5
+    },
+    {
+      "id": "blur_light",
+      "partition": "frozen",
+      "kind": "blur_light",
+      "variant": "processed",
+      "text": "BRAND: MU\n\nCONTAINS: METFORMIN\nSTRENGTH: 500 mg\nBATCH: M5510\n\nEXP: 12/2027\n\nMFG BY: TEST LABS",
+      "engine_confidence": 95,
+      "latency_ms": 146.3
+    },
+    {
+      "id": "blur_heavy",
+      "partition": "frozen",
+      "kind": "blur_heavy",
+      "variant": "raw",
+      "text": "",
+      "engine_confidence": 0,
+      "latency_ms": 30.2
+    },
+    {
+      "id": "blur_heavy",
+      "partition": "frozen",
+      "kind": "blur_heavy",
+      "variant": "processed",
+      "text": "",
+      "engine_confidence": 0,
+      "latency_ms": 55.7
+    },
+    {
+      "id": "low_resolution",
+      "partition": "frozen",
+      "kind": "low_resolution",
+      "variant": "raw",
+      "text": "BRAND: Xi\n\n‘CONTAINS: CETIRIZINE\nSTRENGTH: 10 mg\nBATCH: x1000\n\nexp: 12/2027\n\nMFG Bt TEST LABS",
+      "engine_confidence": 70,
+      "latency_ms": 51.9
+    },
+    {
+      "id": "low_resolution",
+      "partition": "frozen",
+      "kind": "low_resolution",
+      "variant": "processed",
+      "text": "BRAND: XI\n\nCONTAINS: CETIRIZINE\nSTRENGTH: 10 mg\nBATCH: X1000\n\nEXP: 12/2027\n\nMFG BY: TEST LABS",
+      "engine_confidence": 90,
+      "latency_ms": 99.1
+    },
+    {
+      "id": "rotated",
+      "partition": "frozen",
+      "kind": "rotation",
+      "variant": "raw",
+      "text": "BRAND: OMICRON\nCONTAINS: ATORVASTATIN\nSTRENGTH: 20 mg\nBATCH: 07200\nEXP: 12/2027\nMEG BY: TEST LABS",
+      "engine_confidence": 90,
+      "latency_ms": 123.9
+    },
+    {
+      "id": "rotated",
+      "partition": "frozen",
+      "kind": "rotation",
+      "variant": "processed",
+      "text": "BRAND: OMICRON\nCONTAINS: ATORVASTATIN\nSTRENGTH: 2.0 mg\n\nBATCH: 07200\nEXP: 42/2027\nMEG BY: TEST LABS",
+      "engine_confidence": 87,
+      "latency_ms": 146.3
+    },
+    {
+      "id": "glare",
+      "partition": "frozen",
+      "kind": "glare",
+      "variant": "raw",
+      "text": "BRAND: PI\n\nCONTAINS: DOXYCYCLINE\nSTRENGTH: 100 mg\nBATCH: P5001\n\nEXP: 12/2027\n\nMFG BY: TEST LABS",
+      "engine_confidence": 95,
+      "latency_ms": 122
+    },
+    {
+      "id": "glare",
+      "partition": "frozen",
+      "kind": "glare",
+      "variant": "processed",
+      "text": "BRAND: Pl\n\nCONTAINS: DOXYCYCLINE\nSTRENGTH: 100 mg\nBATCH: P5001\n\nEXP: 12/2027\n\nMFG BY: TEST LABS",
+      "engine_confidence": 94,
+      "latency_ms": 170.4
+    },
+    {
+      "id": "cropped",
+      "partition": "frozen",
+      "kind": "crop",
+      "variant": "raw",
+      "text": "STRENGTH: 250 mg\nBATCH: T9810\n\nEXP: 12/2027\n\nMFG BY: TEST LABS",
+      "engine_confidence": 96,
+      "latency_ms": 86.1
+    },
+    {
+      "id": "cropped",
+      "partition": "frozen",
+      "kind": "crop",
+      "variant": "processed",
+      "text": "STRENGTH: 250 mg\nBATCH: T9810\n\nEXP: 12/2027\n\nMFG BY: TEST LABS",
+      "engine_confidence": 94,
+      "latency_ms": 153.6
+    },
+    {
+      "id": "concentration",
+      "partition": "frozen",
+      "kind": "clean",
+      "variant": "raw",
+      "text": "BRAND: UPSILON\nCONTAINS: SALBUTAMOL\nSTRENGTH: 5 mg/mL\nBATCH: U1100\n\nEXP: 12/2027\n\nMFG BY: TEST LABS",
+      "engine_confidence": 94,
+      "latency_ms": 121.7
+    },
+    {
+      "id": "concentration",
+      "partition": "frozen",
+      "kind": "clean",
+      "variant": "processed",
+      "text": "BRAND: UPSILON\nCONTAINS: SALBUTAMOL\nSTRENGTH: 5 mg/mL\nBATCH: U1100\n\nEXP: 12/2027\n\nMFG BY: TEST LABS",
+      "engine_confidence": 93,
+      "latency_ms": 152.3
+    },
+    {
+      "id": "combination",
+      "partition": "frozen",
+      "kind": "clean",
+      "variant": "raw",
+      "text": "BRAND: PHI\n\nCONTAINS: AMOXICILLIN 500 mg + CLAVULANATE 125 mg\nSTRENGTH: 500 mg\n\nBATCH: F4100\n\nEXP: 12/2027\n\nMFG BY: TEST LABS",
+      "engine_confidence": 95,
+      "latency_ms": 166.8
+    },
+    {
+      "id": "combination",
+      "partition": "frozen",
+      "kind": "clean",
+      "variant": "processed",
+      "text": "BRAND: PHI\n\nCONTAINS: AMOXICILLIN 500 mg + CLAVULANATE 125 mg\nSTRENGTH: 500 mg\n\nBATCH: F4100\n\nEXP: 12/2027\n\nMFG BY: TEST LABS",
+      "engine_confidence": 94,
+      "latency_ms": 203.7
+    },
+    {
+      "id": "weak_contrast",
+      "partition": "frozen",
+      "kind": "weak_contrast",
+      "variant": "raw",
+      "text": "BRAND: CHI\nCONTAINS: LOSARTAN\nSTRENGTH: 50 mg\nBATCH: C1209\n\nEXP: 12/2027\n\nMFG BY: TEST LABS",
+      "engine_confidence": 95,
+      "latency_ms": 112.9
+    },
+    {
+      "id": "weak_contrast",
+      "partition": "frozen",
+      "kind": "weak_contrast",
+      "variant": "processed",
+      "text": "BRAND: CHI\nCONTAINS: LOSARTAN\nSTRENGTH: 50 mg\nBATCH: C1209\n\nEXP: 12/2027\n\nMFG BY: TEST LABS",
+      "engine_confidence": 95,
+      "latency_ms": 148.7
+    },
+    {
+      "id": "different_expiry",
+      "partition": "frozen",
+      "kind": "rotation",
+      "variant": "raw",
+      "text": "BRAND: PS!\nCONTAINS: OMEPRAZOLE\nSTRENGTH: 40 ™9\nBATCH: $4408\nExp: 09/2028\nmeG BY: TEST LABS",
+      "engine_confidence": 79,
+      "latency_ms": 97.1
+    },
+    {
+      "id": "different_expiry",
+      "partition": "frozen",
+      "kind": "rotation",
+      "variant": "processed",
+      "text": "BRAND: Psi\nCONTAINS: OMEPRAZOLE\nSTRENGTH: 40 mg\nBATCH: s4408\nEXP: 99/2028\nMEG BY: TEST LABS",
+      "engine_confidence": 79,
+      "latency_ms": 132.4
+    }
+  ]
+}

@@ -69,7 +69,7 @@ def test_normalise_batch_keeps_letter_prefixed_batches(raw, expected):
 
 def test_exact_match_requires_batch_and_product(sample_alerts):
     hit = sample_alerts.match("smpl t2401", "Paracetamol 500mg tablets")
-    assert hit["status"] == "match" and hit["integrity_flags"] == ["batch_alert"]
+    assert hit["status"] == "review" and hit["integrity_flags"] == []
     assert hit["coverage"]["is_sample_data"] is True
 
 
@@ -139,7 +139,7 @@ def test_pack_check_never_says_authentic():
 def test_pack_check_regulator_alert(sample_alerts):
     qr = "U|Paracetamol Tablets IP 500 mg|Generic|Example|SMPL-T2401|01/2025|12/2027|L"
     r = check_pack(qr_payload=qr, today=date(2026, 1, 1))
-    assert "batch_alert" in r["integrity_flags"] and r["status"] == "inconsistent"
+    assert "batch_alert" not in r["integrity_flags"]  # sample fixture cannot support a finding
 
 
 def test_empty_pack_check_is_insufficient():

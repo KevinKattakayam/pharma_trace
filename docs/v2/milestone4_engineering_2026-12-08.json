@@ -1,0 +1,242 @@
+{
+  "version": "synthetic-m4-engineering-2026-12-08-v1",
+  "dataset": "synthetic engineering scenarios; no real medicine or user sessions",
+  "replay": {
+    "cases": 10,
+    "correct": 10,
+    "mean_latency_ms": 0.028,
+    "rows": [
+      {
+        "id": "stable",
+        "expected": "reproduced",
+        "actual": "reproduced",
+        "correct": true,
+        "latency_ms": 0.057
+      },
+      {
+        "id": "missing_context",
+        "expected": "partial",
+        "actual": "partial",
+        "correct": true,
+        "latency_ms": 0.007
+      },
+      {
+        "id": "missing_policy",
+        "expected": "partial",
+        "actual": "partial",
+        "correct": true,
+        "latency_ms": 0.006
+      },
+      {
+        "id": "changed_observation",
+        "expected": "diverged",
+        "actual": "diverged",
+        "correct": true,
+        "latency_ms": 0.071
+      },
+      {
+        "id": "added_continuation",
+        "expected": "new_observation",
+        "actual": "new_observation",
+        "correct": true,
+        "latency_ms": 0.026
+      },
+      {
+        "id": "changed_coverage",
+        "expected": "changed_source_coverage",
+        "actual": "changed_source_coverage",
+        "correct": true,
+        "latency_ms": 0.017
+      },
+      {
+        "id": "current_rules_reassessment",
+        "expected": "current_rules",
+        "actual": "current_rules",
+        "correct": true,
+        "latency_ms": 0.036
+      },
+      {
+        "id": "unknown_source_revision_explicit",
+        "expected": true,
+        "actual": true,
+        "correct": true,
+        "latency_ms": 0.036
+      },
+      {
+        "id": "policy_change_detected",
+        "expected": "changed_policy",
+        "actual": "changed_policy",
+        "correct": true,
+        "latency_ms": 0.016
+      },
+      {
+        "id": "unknown_cause_not_invented",
+        "expected": "unknown_cause",
+        "actual": "unknown_cause",
+        "correct": true,
+        "latency_ms": 0.013
+      }
+    ]
+  },
+  "integrity": {
+    "cases": 10,
+    "correct": 10,
+    "mean_latency_ms": 0.259,
+    "rows": [
+      {
+        "id": "unmodified",
+        "expected": "valid_trusted_signature",
+        "actual": "valid_trusted_signature",
+        "correct": true,
+        "latency_ms": 0.805
+      },
+      {
+        "id": "unknown_signer",
+        "expected": "valid_untrusted_signer",
+        "actual": "valid_untrusted_signer",
+        "correct": true,
+        "latency_ms": 0.486
+      },
+      {
+        "id": "changed_decision",
+        "expected": "modified_report",
+        "actual": "modified_report",
+        "correct": true,
+        "latency_ms": 0.144
+      },
+      {
+        "id": "changed_policy",
+        "expected": "modified_report",
+        "actual": "modified_report",
+        "correct": true,
+        "latency_ms": 0.118
+      },
+      {
+        "id": "removed_evidence",
+        "expected": "modified_report",
+        "actual": "modified_report",
+        "correct": true,
+        "latency_ms": 0.143
+      },
+      {
+        "id": "invalid_signature",
+        "expected": "invalid_signature",
+        "actual": "invalid_signature",
+        "correct": true,
+        "latency_ms": 0.315
+      },
+      {
+        "id": "unsupported_format",
+        "expected": "unsupported_format",
+        "actual": "unsupported_format",
+        "correct": true,
+        "latency_ms": 0.001
+      },
+      {
+        "id": "truncated",
+        "expected": "invalid_report",
+        "actual": "invalid_report",
+        "correct": true,
+        "latency_ms": 0.001
+      },
+      {
+        "id": "changed_evidence_reference",
+        "expected": "modified_report",
+        "actual": "modified_report",
+        "correct": true,
+        "latency_ms": 0.121
+      },
+      {
+        "id": "unsigned_report",
+        "expected": "unsigned",
+        "actual": "unsigned",
+        "correct": true,
+        "latency_ms": 0.456
+      }
+    ]
+  },
+  "bundle": {
+    "cases": 11,
+    "correct": 11,
+    "mean_latency_ms": 0.176,
+    "rows": [
+      {
+        "id": "partial_coverage",
+        "expected": "partially_covered",
+        "actual": "partially_covered",
+        "correct": true,
+        "latency_ms": 0.297
+      },
+      {
+        "id": "expired",
+        "expected": "expired",
+        "actual": "expired",
+        "correct": true,
+        "latency_ms": 0.304
+      },
+      {
+        "id": "clock_unknown",
+        "expected": "freshness_unknown",
+        "actual": "freshness_unknown",
+        "correct": true,
+        "latency_ms": 0.295
+      },
+      {
+        "id": "clock_rollback",
+        "expected": "clock_uncertain",
+        "actual": "clock_uncertain",
+        "correct": true,
+        "latency_ms": 0.288
+      },
+      {
+        "id": "tampered",
+        "expected": "invalid",
+        "actual": "invalid",
+        "correct": true,
+        "latency_ms": 0.073
+      },
+      {
+        "id": "unknown_signer",
+        "expected": "untrusted_signer",
+        "actual": "untrusted_signer",
+        "correct": true,
+        "latency_ms": 0.297
+      },
+      {
+        "id": "unsupported_version",
+        "expected": "incompatible",
+        "actual": "incompatible",
+        "correct": true,
+        "latency_ms": 0.002
+      },
+      {
+        "id": "incorrect_signature",
+        "expected": "invalid",
+        "actual": "invalid",
+        "correct": true,
+        "latency_ms": 0.111
+      },
+      {
+        "id": "unsigned_rejected",
+        "expected": "unsigned",
+        "actual": "unsigned",
+        "correct": true,
+        "latency_ms": 0.053
+      },
+      {
+        "id": "interrupted_bad_update",
+        "expected": "838f0fe6a34f35673539e9fe9b9526e9e3a51f0aacb4caa4314cfb11e8bc391f",
+        "actual": "838f0fe6a34f35673539e9fe9b9526e9e3a51f0aacb4caa4314cfb11e8bc391f",
+        "correct": true,
+        "latency_ms": 0.174
+      },
+      {
+        "id": "retained_previous",
+        "expected": "838f0fe6a34f35673539e9fe9b9526e9e3a51f0aacb4caa4314cfb11e8bc391f",
+        "actual": "838f0fe6a34f35673539e9fe9b9526e9e3a51f0aacb4caa4314cfb11e8bc391f",
+        "correct": true,
+        "latency_ms": 0.046
+      }
+    ]
+  }
+}

@@ -1,6 +1,8 @@
 """Shared fixtures: isolated storage, fixed secrets, no network, token factory."""
 from __future__ import annotations
 
+import base64
+import io
 import os
 import sys
 import warnings
@@ -8,6 +10,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
+from PIL import Image
 
 BACKEND = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BACKEND))
@@ -45,6 +48,13 @@ def make_token(sub: str = "user-1", role: str = "user", clinic_id: str | None = 
 
 def auth(sub: str = "user-1", role: str = "user", clinic_id: str | None = None) -> dict[str, str]:
     return {"Authorization": f"Bearer {make_token(sub, role, clinic_id)}"}
+
+
+@pytest.fixture
+def valid_image_base64() -> str:
+    buffer = io.BytesIO()
+    Image.new("RGB", (64, 64), "white").save(buffer, format="PNG")
+    return base64.b64encode(buffer.getvalue()).decode()
 
 
 @pytest.fixture(autouse=True)

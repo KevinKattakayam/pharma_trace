@@ -1,0 +1,135 @@
+{
+  "version": "synthetic-m4-stage-engineering-2026-12-08-v1",
+  "data_class": "synthetic_engineering",
+  "cases": [
+    {
+      "id": "rule_replay",
+      "expected": "reproduced",
+      "actual": "reproduced",
+      "correct": true,
+      "latency_ms": 175.96
+    },
+    {
+      "id": "identity_ranking",
+      "expected": "reproduced",
+      "actual": "reproduced",
+      "correct": true,
+      "latency_ms": 0.291
+    },
+    {
+      "id": "assessment_context_missing",
+      "expected": "unavailable",
+      "actual": "unavailable",
+      "correct": true,
+      "latency_ms": 0.194
+    },
+    {
+      "id": "assessment_mapping_reproduced",
+      "expected": "reproduced",
+      "actual": "reproduced",
+      "correct": true,
+      "latency_ms": 0.284
+    },
+    {
+      "id": "candidate_retrieval_unavailable",
+      "expected": "unavailable",
+      "actual": "unavailable",
+      "correct": true,
+      "latency_ms": 0.175
+    },
+    {
+      "id": "missing_identity_input",
+      "expected": "unavailable",
+      "actual": "unavailable",
+      "correct": true,
+      "latency_ms": 0.076
+    },
+    {
+      "id": "missing_resolver_version",
+      "expected": "unavailable",
+      "actual": "unavailable",
+      "correct": true,
+      "latency_ms": 0.09
+    },
+    {
+      "id": "missing_candidates",
+      "expected": "unavailable",
+      "actual": "unavailable",
+      "correct": true,
+      "latency_ms": 0.08
+    },
+    {
+      "id": "changed_reference_candidate",
+      "expected": "diverged",
+      "actual": "diverged",
+      "correct": true,
+      "latency_ms": 0.23
+    },
+    {
+      "id": "missing_rule_binary",
+      "expected": "partial",
+      "actual": "partial",
+      "correct": true,
+      "latency_ms": 0.134
+    },
+    {
+      "id": "historical_source_unrecorded",
+      "expected": "unavailable",
+      "actual": "unavailable",
+      "correct": true,
+      "latency_ms": 0.173
+    },
+    {
+      "id": "changed_quality_attribution",
+      "expected": "single_changed_input",
+      "actual": "single_changed_input",
+      "correct": true,
+      "latency_ms": 0.061
+    },
+    {
+      "id": "combined_change_attribution",
+      "expected": "combined_changes",
+      "actual": "combined_changes",
+      "correct": true,
+      "latency_ms": 0.044
+    },
+    {
+      "id": "hypothetical_isolation",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "latency_ms": 0.098
+    },
+    {
+      "id": "draft_current_source_excluded",
+      "expected": "unavailable",
+      "actual": "unavailable",
+      "correct": true,
+      "latency_ms": 10.429
+    },
+    {
+      "id": "draft_historical_source_excluded",
+      "expected": "unavailable",
+      "actual": "unavailable",
+      "correct": true,
+      "latency_ms": 1.246
+    },
+    {
+      "id": "published_current_source_limited",
+      "expected": "checked_limited_scope",
+      "actual": "checked_limited_scope",
+      "correct": true,
+      "latency_ms": 5.792
+    },
+    {
+      "id": "wrong_selected_revision",
+      "expected": "unavailable",
+      "actual": "unavailable",
+      "correct": true,
+      "latency_ms": 4.969
+    }
+  ],
+  "correct": 18,
+  "total": 18,
+  "mean_latency_ms": 11.129
+}

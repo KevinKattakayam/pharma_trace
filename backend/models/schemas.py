@@ -45,6 +45,41 @@ class RiskLevel(str, Enum):
     high = "high"
 
 
+class AssessmentState(str, Enum):
+    resolved = "resolved"
+    ambiguous = "ambiguous"
+    unresolved = "unresolved"
+    confirmed = "confirmed"
+    not_found = "not_found"
+    unavailable = "unavailable"
+    consistent = "consistent"
+    contradictory = "contradictory"
+    insufficient_evidence = "insufficient_evidence"
+    matched = "matched"
+    not_found_in_current_snapshot = "not_found_in_current_snapshot"
+    verified_issued = "verified_issued"
+    rejected = "rejected"
+    not_checked = "not_checked"
+    authority_unavailable = "authority_unavailable"
+    not_established = "not_established"
+    not_assessed = "not_assessed"
+
+
+class VerificationAssessment(BaseModel):
+    """Versioned evidence dimensions; never a probability of physical genuineness."""
+    schema_version: str = "1.0"
+    identity: AssessmentState = AssessmentState.unresolved
+    record_existence: AssessmentState = AssessmentState.unavailable
+    packaging_consistency: AssessmentState = AssessmentState.insufficient_evidence
+    regulatory_alert: AssessmentState = AssessmentState.unavailable
+    serialized_identifier: AssessmentState = AssessmentState.not_checked
+    supply_chain_provenance: AssessmentState = AssessmentState.unavailable
+    physical_authenticity: AssessmentState = AssessmentState.not_established
+    chemical_quality: AssessmentState = AssessmentState.not_assessed
+    reason_codes: list[str] = Field(default_factory=list)
+    requires_human_review: bool = True
+
+
 # ── Request schemas ──
 
 _SOURCE_PATTERN = r"^[a-z_]{1,32}$"
@@ -80,6 +115,9 @@ class PrintedLabel(StrictRequestModel):
     mfg_date: Optional[str] = Field(default=None, max_length=20)
     brand_name: Optional[str] = Field(default=None, max_length=120)
     generic_name: Optional[str] = Field(default=None, max_length=200)
+    strength: Optional[str] = Field(default=None, max_length=80)
+    dosage_form: Optional[str] = Field(default=None, max_length=80)
+    manufacturer: Optional[str] = Field(default=None, max_length=120)
 
 
 class BarcodeVerifyRequest(StrictRequestModel):
@@ -96,9 +134,22 @@ class BarcodeVerifyRequest(StrictRequestModel):
 class ImageVerifyRequest(StrictRequestModel):
     image: str = Field(..., min_length=16)  # base64 encoded
     extracted_text: Optional[str] = Field(default=None, max_length=4000)
+    allow_external_vision: bool = False
     location: Optional[GeoPoint] = None
     source: Optional[str] = Field(default="live", pattern=_SOURCE_PATTERN)
     verified_at: Optional[str] = Field(default=None, max_length=40)
+
+    @field_validator("image")
+    @classmethod
+    def validate_image_payload(cls, value: str) -> str:
+        return _validate_b64_image(value)
+
+
+class EvidenceContinuationRequest(StrictRequestModel):
+    operation_id: str = Field(pattern=r"^[0-9a-fA-F-]{36}$")
+    image: str = Field(min_length=16)
+    extracted_text: Optional[str] = Field(default=None, max_length=4000)
+    action_id: Optional[str] = Field(default=None, max_length=80)
 
     @field_validator("image")
     @classmethod
@@ -232,6 +283,13 @@ class VerificationResponse(BaseModel):
     verification_id: str
     verdict: Verdict
     confidence: float
+    assessment: Optional[VerificationAssessment] = None
+    identity_resolution: Optional[dict] = None
+    evidence_decision: Optional[dict] = None
+    evidence_persistence: str = "not_recorded"
+    evidence_reference: Optional[str] = None
+    image_quality: Optional[dict] = None
+    recovery_plan: Optional[dict] = None
     brand_name: Optional[str] = None
     generic_name: Optional[str] = None
     manufacturer: Optional[str] = None
