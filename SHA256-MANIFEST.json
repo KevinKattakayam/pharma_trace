@@ -23,8 +23,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "8271c53bdc9471836b6e546edc2149f18aa5950ea55d9989cc813e082f733dfc",
-      "size": 7711
+      "sha256": "2ca277db5c860cb80d61c661b43b9fbc29e57d74d25ac17ef28aaebd9a59bf53",
+      "size": 8587
     },
     {
       "path": "CONTRIBUTING.md",
@@ -42,14 +42,9 @@
       "size": 1242
     },
     {
-      "path": "PUBLICATION-MANIFEST.json",
-      "sha256": "b22a7820e1451ecfdfda0e451ef3ac01dd2b03cd9da3111f21ccee11e3d72ec3",
-      "size": 52817
-    },
-    {
       "path": "README.md",
-      "sha256": "ecdb818939ff1e4b8980188949bb07627ee664cb87bf0584e1787eaecc0d1ed2",
-      "size": 8692
+      "sha256": "37a2835bbe29bd3e8f2943899477fffd448d9cdd2c0b211106076d90e66fa1dd",
+      "size": 9670
     },
     {
       "path": "SECURITY.md",
@@ -392,6 +387,16 @@
       "size": 47
     },
     {
+      "path": "backend/scripts/accept_fullstack_http.py",
+      "sha256": "ccc9baba51feaaff45c46c8efb33e4aca3d805f8b7045ee1a2210bbedf6f5689",
+      "size": 7981
+    },
+    {
+      "path": "backend/scripts/accept_postgrest_disposable.py",
+      "sha256": "b7a60cd0190f59f3788be79ca54be16abd0790a24e7ba57b7921401298bbf0e7",
+      "size": 6285
+    },
+    {
       "path": "backend/scripts/build_cdsco_db.py",
       "sha256": "81228f66025ed6b43ca5cd5b7b98cb58b670da912df26f2ff86285cb5bc4b77a",
       "size": 5272
@@ -452,6 +457,11 @@
       "size": 2468
     },
     {
+      "path": "backend/scripts/measure_fullstack.py",
+      "sha256": "695102bb395e0a8bd009c74f0fadc8409629649f93413b2643fa05a889cc2924",
+      "size": 3184
+    },
+    {
       "path": "backend/scripts/preflight.py",
       "sha256": "473c60eed2e1e1d4dbab9fdc3bb9e9774c6ac96e27055cabc757a41f083699d8",
       "size": 1461
@@ -460,6 +470,16 @@
       "path": "backend/scripts/review_regulatory_document.py",
       "sha256": "322c8f34b1034a4d91c529f5751f5895bd52417d8ecf0259bd974bea9a0405fe",
       "size": 1881
+    },
+    {
+      "path": "backend/scripts/run_fullstack_acceptance.sh",
+      "sha256": "e4eca597cc423d485942bdb4abeea780d778dfdea2a7be3c2d6e2d4ec56d8779",
+      "size": 2257
+    },
+    {
+      "path": "backend/scripts/run_fullstack_synthetic.py",
+      "sha256": "61d4f1554d2c76571ac360482983cc6a1472977b74907a2770dcd401ac6c772d",
+      "size": 2564
     },
     {
       "path": "backend/scripts/run_sandbox_pytest.py",
@@ -868,8 +888,8 @@
     },
     {
       "path": "backend/tests/test_parsers_and_features.py",
-      "sha256": "68a47b6cfdf198015db378f30b8e39d3ca7e752a4fd031d7dfd5e623a7caa73e",
-      "size": 8343
+      "sha256": "3128ff09c5ce9bc44f604df7ce03e3818941b67ebdf1180558c515315e08499e",
+      "size": 8545
     },
     {
       "path": "backend/tests/test_phase10_migration.py",
@@ -888,8 +908,8 @@
     },
     {
       "path": "backend/tests/test_postgres_migration.py",
-      "sha256": "13f596aab4109a1bac9d85fb0976df4f35534167d5d7d470a3fb0422403c6045",
-      "size": 6588
+      "sha256": "350f2f65429f8271542384dc9854d0d1eff968f155e8f3673b47719f0019660f",
+      "size": 6831
     },
     {
       "path": "backend/tests/test_price_check.py",
@@ -1023,8 +1043,8 @@
     },
     {
       "path": "docs/v2/ENGINEERING_LOG.md",
-      "sha256": "6357d8d01def93b947598a4f4a1b1bc39e6d6bcacbff852189423d0fef9b9e8a",
-      "size": 76984
+      "sha256": "05b6cc8a17d9334158c884cbda7b045d1e70594b306125982673206123fe604b",
+      "size": 79990
     },
     {
       "path": "docs/v2/REPLAY_AND_BUNDLES.md",
@@ -1032,9 +1052,14 @@
       "size": 15094
     },
     {
+      "path": "docs/v2/V21_BROWSER_HARDENING.md",
+      "sha256": "87faf27e1200db6cae9b22d08d03a1c352d333002ac58e4ac9d88a9015dc3157",
+      "size": 10420
+    },
+    {
       "path": "docs/v2/catalog_quality_2026-12-08.json",
-      "sha256": "198009a6afdc34907b6538baa519f78e3638004eaecd2830752c8c8503092f84",
-      "size": 1203
+      "sha256": "90990d00a0d6eaf392e9464b70453a927ccfd3db9a7e531ed8998d2cc48c21cd",
+      "size": 1209
     },
     {
       "path": "docs/v2/identity_challenge_v2_2026-12-08.json",
@@ -1093,8 +1118,8 @@
     },
     {
       "path": "frontend/index.html",
-      "sha256": "d1c95b34f4b3583a6a74d03d5f8a346550278057150187026526f6df820eea9d",
-      "size": 1222
+      "sha256": "eb8d5c79270f80e8fbe0d401deab097e4f116e7957f3cca5667867d73fba0fd5",
+      "size": 800
     },
     {
       "path": "frontend/nginx.conf",
@@ -1103,13 +1128,28 @@
     },
     {
       "path": "frontend/package-lock.json",
-      "sha256": "c4707f5d4a22a803d0cc22debc4158143ae3a30d6a9621593488fc1245a391e1",
-      "size": 300331
+      "sha256": "e19f5072cf7233fa87318e37cbb5d2b961409d2c84e4bb2c6aff805e456cdc45",
+      "size": 300425
     },
     {
       "path": "frontend/package.json",
       "sha256": "f72e2aa0c0d7a57444aadae6ebd0df8c5e086aa02d45a7cbaaa312e914b8a68c",
       "size": 1066
+    },
+    {
+      "path": "frontend/public/fonts/NOTO-LICENSE.txt",
+      "sha256": "075f91382875da1c4b491f1facf2586f55448705133264d98ce15cab6211b125",
+      "size": 5208
+    },
+    {
+      "path": "frontend/public/fonts/noto-sans-latin-bold.woff2",
+      "sha256": "cd94e1c13146e357aeb8d69399dfde4ac28ea015406feb5a4c83eb2c962d8c20",
+      "size": 44188
+    },
+    {
+      "path": "frontend/public/fonts/noto-sans-latin-regular.woff2",
+      "sha256": "196fe3a451e0d933681d59f62e960b6aabf11f855d0b532560363437caf0467e",
+      "size": 44856
     },
     {
       "path": "frontend/public/icons/apple-touch-icon.png",
@@ -1183,13 +1223,18 @@
     },
     {
       "path": "frontend/scripts/browser_acceptance.mjs",
-      "sha256": "ecf3ac318b46237cdb3291e69abd41e9b5155cf61eb51765b43e6938d37b5c66",
-      "size": 18426
+      "sha256": "d6dbbbcabbd3e8e1197c9aa54072a500774f8bcac319cdb148a5fc4141afb8ff",
+      "size": 22158
     },
     {
       "path": "frontend/scripts/eval_ocr_worker.mjs",
       "sha256": "f64d324df0bdcc75f13fd263688d13ace886c6eddbbdf629b886b6bca6ff8f2b",
       "size": 1378
+    },
+    {
+      "path": "frontend/scripts/fullstack_browser_acceptance.mjs",
+      "sha256": "90607055eae155de08545b0dcc1cf6273fdeb28bdd9a453401d2f14aa81c91e4",
+      "size": 6762
     },
     {
       "path": "frontend/scripts/make_browser_bundle_fixture.py",
@@ -1198,8 +1243,8 @@
     },
     {
       "path": "frontend/scripts/run_browser_acceptance.sh",
-      "sha256": "95052d10c0d88386cd52d2f478d007177fc3acc461b1786c82993be6d7f1b59e",
-      "size": 1448
+      "sha256": "9fbd3ce0f4fbc75980316cad9ed4a0efc159f98d1097758f8c82ded5d2065d85",
+      "size": 1501
     },
     {
       "path": "frontend/src/App.jsx",
@@ -1323,8 +1368,8 @@
     },
     {
       "path": "frontend/src/index.css",
-      "sha256": "fb8ceda94f5683ec5368437df7166b589440dc50ca3de5aaf931e63f4d2921bd",
-      "size": 60574
+      "sha256": "d048e240855acf74ffcb8005bcbe5c72b01a580d8783cd95e4fb77ce93d0a594",
+      "size": 61496
     },
     {
       "path": "frontend/src/main.jsx",
@@ -1448,8 +1493,8 @@
     },
     {
       "path": "frontend/src/service-worker.js",
-      "sha256": "5631dd82152f0b7e3ab7301d2e6119b2990ca7d57676bb2fa0993dcd0c977bf5",
-      "size": 2052
+      "sha256": "65dca13c53b37ab71e128526402c6ab1590381262ec0da5677e90cdf47d9e974",
+      "size": 2412
     },
     {
       "path": "frontend/src/utils/api.js",
@@ -1473,13 +1518,18 @@
     },
     {
       "path": "frontend/src/utils/cryptoStorage.js",
-      "sha256": "5f6758e2186365ec605b204066500a1ca2e50cf6b3750bb4af0a4e92056992c9",
-      "size": 2550
+      "sha256": "e415f13e4bfdb338c3bd07e2f7ecf4bba9c4262b101270042fcb810b0a1eeee4",
+      "size": 2730
     },
     {
       "path": "frontend/src/utils/expiry.js",
       "sha256": "f9fe3ada73248fa4c9f4f536b52a6f250b8c6fe1f4992d72473d3cf178084775",
       "size": 1937
+    },
+    {
+      "path": "frontend/src/utils/fontPrivacy.test.js",
+      "sha256": "77aad75392cccfc0b3bfbf7eb71ac1b80eb3d9bb59dc2a1f37c702063c7da373",
+      "size": 983
     },
     {
       "path": "frontend/src/utils/formatters.js",
@@ -1518,8 +1568,8 @@
     },
     {
       "path": "frontend/src/utils/offlinePrivacy.test.js",
-      "sha256": "bfc7aceb24508f977ce02b3f1639980f638797a60a1274afe15aecf6f60c7799",
-      "size": 613
+      "sha256": "875bcf9036a950e06ca92ab542985ff128d5a9cb8b8c9744b0e875e3d8367e2e",
+      "size": 857
     },
     {
       "path": "frontend/src/utils/pharmacyView.js",
@@ -1533,8 +1583,13 @@
     },
     {
       "path": "frontend/src/utils/session.js",
-      "sha256": "6def08d7c9690ad205daf2ab1cec83d82423320eef910aff47a0c6f1493e3a4e",
-      "size": 1031
+      "sha256": "1669c63649a432db8f2a937368067d88bf84c9a5eec243339a008c3eed8233d7",
+      "size": 1281
+    },
+    {
+      "path": "frontend/src/utils/session.test.js",
+      "sha256": "ef092f2d2fc8c8232c50258b5771fec1eab72d1bc7fdbe9eb1d11b7b1d8edfb8",
+      "size": 1316
     },
     {
       "path": "frontend/src/utils/sync-queue.js",
@@ -1558,14 +1613,19 @@
     },
     {
       "path": "frontend/vite.config.js",
-      "sha256": "57784bd036f0c22d52f1d14709664ecce5136ee96e26faf22068653d8dfcbe96",
-      "size": 1366
+      "sha256": "c02e571f7aec81e1212ddbdd3678b939cee044d8a257c82dfa4da1e78f1a920b",
+      "size": 1399
     },
     {
       "path": "scripts/lint_ratchet.sh",
       "sha256": "e9dd1ede409570b9669dcdbc3c5866f098e38c6ea49cd71b73f9444c27b4d872",
       "size": 449
+    },
+    {
+      "path": "PUBLICATION-MANIFEST.json",
+      "sha256": "07b516a25e79352024fa94e596a7b505731e7b26ebbfe0e488214cd142089470",
+      "size": 54659
     }
   ],
-  "manifest_excludes_itself": true
+  "self_hash_policy": "PUBLICATION-MANIFEST.json lists payload only; SHA256-MANIFEST.json lists payload and PUBLICATION-MANIFEST.json; SHA256-MANIFEST.json omits itself."
 }

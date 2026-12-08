@@ -1,5 +1,5 @@
 {
-  "catalog": "/home/kevin/pharma_trace/backend/data/cdsco_registry.db",
+  "catalog": "<private-development-checkout>/backend/data/cdsco_registry.db",
   "bundle_sha256": "e6dceb139858ffc0d3e0666e75e69997a86c165dca51400ecf5813e5c728a339",
   "source_revision": null,
   "jurisdiction": "IN (bundled candidate data; market-registration authority unverified)",

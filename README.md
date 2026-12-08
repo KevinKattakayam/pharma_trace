@@ -9,7 +9,7 @@ Its core engineering components are the typed Pharmaceutical Evidence Engine, de
 | Workflow | Implemented behavior | Important limit |
 | --- | --- | --- |
 | Barcode and image verification | Parses supported identifiers; extracts printed fields using on-device Tesseract.js; evaluates typed observations and contradictions | OCR and user-supplied text remain uncertain; original photos are processed transiently |
-| Medicine identity | Retrieves bounded candidates from the bundled CDSCO-oriented catalog and available reference services; normalizes pharmaceutical fields; abstains on ambiguity and hard incompatibilities | Bundled approval rows and brand mappings have unestablished review and freshness, so catalog matches are candidate leads |
+| Medicine identity | Retrieves bounded candidates from an optional, lawfully supplied local catalog and available reference services; normalizes pharmaceutical fields; abstains on ambiguity and hard incompatibilities | The public source package excludes the private CDSCO database. Without it, local catalog lookup abstains; any operator-supplied catalog needs provenance and review. |
 | Regulatory evidence | Imports official-source PDF/CSV artifacts as drafts, versions source snapshots, requires independent review and publication, matches product **and** batch | The supplied May 2025 State NSQ PDF has 128 drafts, **0 reviewed, 0 approved, 0 published**; incomplete source coverage cannot support a no-alert conclusion |
 | Adaptive recovery | Requests a useful next observation, such as a strength, manufacturer or batch panel, and saves owner-scoped linked continuations | Additional photos cannot resolve unavailable authoritative sources or prove physical authenticity |
 | Investigations | Owner-scoped paginated history, evidence and lineage inspection, historical replay limits, current-source reassessment and hypothetical comparisons | Raw photographs and unavailable historical providers cannot be replayed |
@@ -30,6 +30,8 @@ cd frontend && npm run dev
 
 The API is documented at `http://127.0.0.1:8000/api/docs` when running locally. With no Supabase configuration, development uses SQLite. Staging and production require explicit secrets and the external database acceptance gates in [deployment guidance](docs/DEPLOYMENT.md). Do not apply migrations to a shared database for local testing.
 
+The public source checkout omits both `backend/data/local_fallback.db` and `backend/data/cdsco_registry.db`. Local SQLite storage is created on first use; the private reference catalog is not required for startup. Follow [data acquisition](docs/v2/DATA_ACQUISITION.md) to supply lawful source artifacts and complete independent review. Do not treat missing catalog or regulatory records as a negative finding.
+
 ## Reproducible checks
 
 ```bash
@@ -43,7 +45,7 @@ npm test && npm run lint && npm run build
 
 The Python wrapper changes asyncio behavior **only in the test process** for environments that deny socketpair. The excluded PostgreSQL fixtures require disposable database sockets; they are open release checks. Run [browser acceptance](docs/v2/BROWSER_ACCEPTANCE.md) on an authorized host with Playwright and Chrome. Component tests and builds do not establish browser OCR, offline service-worker behavior or mobile visual acceptance.
 
-Final local check on 2026-12-08: **266 backend tests passed at 55% line coverage** with the two socket-dependent PostgreSQL fixture modules excluded; **46 frontend tests passed**, lint had zero warnings, and production and service-worker builds passed. Standalone PostgreSQL Phase 10 migration application and reapplication passed. See [the engineering log](docs/v2/ENGINEERING_LOG.md) for exact scope and the failed schema-fixture diagnostic.
+V2.1 acceptance on 2026-12-08: **274 backend tests passed, three skipped** because the private May 2025 PDF is absent; **49 frontend tests passed**, lint had zero warnings, and production and service-worker builds passed. Eleven disposable PostgreSQL migration and concurrency tests passed. Eight direct-role disposable PostgREST checks passed; deployment-specific application privileges and Supabase policy configuration remain open. The mocked-API Chromium suite passed **33/33** including actual on-device OCR and offline shell behavior. A separate Chromium/Vite/FastAPI/disposable-SQLite suite passed **9/9** with real HTTP, while external pharmaceutical providers were explicitly unavailable; its companion HTTP checks passed **25/25**. See [V2.1 acceptance detail](docs/v2/V21_BROWSER_HARDENING.md).
 
 ## Engineering evidence and limitations
 
@@ -63,14 +65,15 @@ To reproduce the principal frozen engineering evaluations without overwriting ch
 
 The OCR worker challenge requires the additional fixture and scoring commands in [data acquisition](docs/v2/DATA_ACQUISITION.md). Actual browser OCR acceptance uses the separate [browser runner](docs/v2/BROWSER_ACCEPTANCE.md).
 
-**Release gates:** actual browser OCR and interactive acceptance; full PostgreSQL/PostgREST authorization, concurrency and migration validation; current independently reviewed regulatory records and policy text; representative reviewed reference and genuine-image evaluation; external clinical and regulatory review. This checkout is a locally validated development candidate, not a production or clinical service.
+**Release gates:** deployment-specific PostgreSQL/PostgREST integration and privileges; current independently reviewed regulatory records and policy text; representative reviewed reference and genuine-image evaluation; external clinical and regulatory review. The browser checks use a synthetic packaging fixture and do not establish real-world OCR accuracy. This checkout is a locally validated development candidate, not a production or clinical service.
 
 ### Final acceptance checklist
 
 - [x] Local source implementation, owner-scoped history pagination, authorized revision discovery and browser bundle validation logic.
 - [x] Local backend and frontend regression suites, lint, build, standalone Phase 10 SQL and static security checks.
-- [ ] Actual browser OCR, installation, service-worker update, logout cleanup, mobile and keyboard workflow acceptance on an authorized host.
-- [ ] Full disposable PostgreSQL/PostgREST schema, RLS, service-role, concurrency and authorization acceptance.
+- [x] Chromium synthetic-fixture OCR, mocked workflows, offline shell and disposable-SQLite full-stack workflows; these do not replace genuine-image or production acceptance.
+- [x] Focused disposable PostgreSQL and direct-role PostgREST checks.
+- [ ] Deployment-specific PostgreSQL/PostgREST application authorization, full privileges and concurrency acceptance.
 - [ ] Current genuine regulator artifacts, independently reviewed records and authoritative reviewed policy text.
 - [ ] Representative independently reviewed reference and genuine-image evaluation, user study as appropriate, and external clinical/regulatory review.
 

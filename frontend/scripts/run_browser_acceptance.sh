@@ -7,8 +7,9 @@ ACCEPT_OUT="${PT_ACCEPT_OUT:-/tmp/pharmatrace-browser-acceptance.json}"
 PORT="${PT_ACCEPT_PORT:-4173}"
 
 cd "$REPO_ROOT/backend"
-./venv/bin/python -m eval.multimodal_challenge_v2 "$FIXTURE_DIR" >/dev/null
-./venv/bin/python "$REPO_ROOT/frontend/scripts/make_browser_bundle_fixture.py" "$FIXTURE_DIR" >/dev/null
+ACCEPT_PYTHON="${PT_ACCEPT_PYTHON:-./venv/bin/python}"
+"$ACCEPT_PYTHON" -m eval.multimodal_challenge_v2 "$FIXTURE_DIR" >/dev/null
+"$ACCEPT_PYTHON" "$REPO_ROOT/frontend/scripts/make_browser_bundle_fixture.py" "$FIXTURE_DIR" >/dev/null
 
 cd "$REPO_ROOT/frontend"
 export VITE_OFFLINE_TRUSTED_KEYS_JSON="$(cat "$FIXTURE_DIR/trust.json")"

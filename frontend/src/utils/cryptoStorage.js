@@ -29,7 +29,9 @@ async function idb(mode, fn) {
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE, mode);
     const result = fn(tx.objectStore(STORE));
-    tx.oncomplete = () => resolve(result?.result ?? result);
+    // An IDBRequest can complete with `undefined` for a missing key. Do not
+    // substitute the request object: WebCrypto would reject it as a key.
+    tx.oncomplete = () => resolve(result instanceof IDBRequest ? result.result : result);
     tx.onerror = () => reject(tx.error);
   });
 }

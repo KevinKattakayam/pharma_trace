@@ -172,8 +172,13 @@ def test_lasa_phonetic_and_strength_stripping(lasa_corpus):
 
 
 def test_lasa_real_corpus_loads():
-    # ~2,000 registry rows are long product descriptions, not names, and are excluded (see plausible_name)
-    assert 100 < len(lasa.corpus()) < 1000
+    # The public checkout deliberately excludes the privately sourced registry.
+    # Verify both supported deployment states without requiring that dataset.
+    if lasa.REGISTRY_DB.exists():
+        assert 100 < len(lasa.corpus()) < 1000
+    else:
+        assert lasa.corpus() == ()
+        assert lasa.check_name("Crocin")["status"] == "not_checked"
 
 
 # ── request validation & openFDA escaping ──

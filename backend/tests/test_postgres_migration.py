@@ -138,6 +138,9 @@ def test_phase7_envelope_constraints_and_service_access(db):
     with psycopg.connect(db, autocommit=True) as conn:
         conn.execute("CREATE ROLE evidence_reader")
         conn.execute("CREATE ROLE service_role BYPASSRLS")
+        # Recent PostgreSQL releases do not grant PUBLIC schema visibility to
+        # new roles. Give fixture roles schema USAGE so table ACLs are tested.
+        conn.execute("GRANT USAGE ON SCHEMA public TO evidence_reader, service_role")
         conn.execute(phase7)
         conn.execute(phase7)
         conn.execute(statement, ("original",))

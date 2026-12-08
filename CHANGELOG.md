@@ -1,5 +1,14 @@
 # Changelog
 
+## [V2.1 publication candidate] — 2026-12-08
+
+- Replaced remote Google Fonts with self-hosted, SIL OFL licensed Noto Sans assets and system fallbacks. The browser acceptance suite observed zero unexpected external requests.
+- Fixed encrypted token migration for absent IndexedDB keys and serialized sign-out with in-flight migration. Added regression coverage for the sign-out race.
+- Added static-only service-worker navigation fallback for offline OCR while keeping private API responses network-only.
+- Updated compatible production dependency lockfile entries; production `npm audit` reported zero advisories. Development-tool advisories remain documented.
+- Added strict Chromium acceptance runners and disposable SQLite full-stack and PostgREST role checks. These use synthetic fixtures; the PostgREST checks do not replace deployment-specific privilege validation.
+
+
 All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the project uses semantic versioning.
 

@@ -1,5 +1,6 @@
 import { clientsClaim } from 'workbox-core';
-import { precacheAndRoute } from 'workbox-precaching';
+import { createHandlerBoundToURL, precacheAndRoute } from 'workbox-precaching';
+import { NavigationRoute, registerRoute } from 'workbox-routing';
 
 self.skipWaiting();
 clientsClaim();
@@ -7,6 +8,11 @@ clientsClaim();
 // Static build assets only. Authenticated APIs, uploaded images and reports are never cached
 // or replayed by the service worker. Offline OCR does not imply offline verification.
 precacheAndRoute(self.__WB_MANIFEST || []);
+// The SPA shell is public and contains no verification data. Private API routes
+// remain network-only; this enables cached OCR on a directly opened scan route.
+registerRoute(new NavigationRoute(createHandlerBoundToURL('/index.html'), {
+  denylist: [/^\/api\//],
+}));
 
 self.addEventListener('activate', event => {
   event.waitUntil(Promise.all(['api-get-cache', 'api-verify-cache', 'openfda-cache'].map(name => caches.delete(name))));
